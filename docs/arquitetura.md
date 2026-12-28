@@ -35,6 +35,7 @@ erDiagram
 | O quê | Onde |
 | --- | --- |
 | Site | Cloudflare Workers, com OpenNext |
+| Endereço `kr-energy.pages.dev` | Cloudflare Pages, que entrega os pedidos ao site (pasta `endereco`) |
 | Base de dados, login e fotos | Supabase |
 | Código | GitHub |
 
