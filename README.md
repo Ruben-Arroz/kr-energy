@@ -7,7 +7,9 @@
 
 Catálogo e gestor de uma coleção de cerca de 150 latas de bebidas energéticas: uma galeria pública para as ver e um painel privado para as gerir a partir do telemóvel.
 
-**Estado:** em desenvolvimento. A base do projeto, a identidade visual e a base de dados estão feitas. A galeria e o painel ainda não.
+**Estado:** em desenvolvimento. A página inicial, a identidade visual e a base de dados estão feitas. A galeria e o painel ainda não.
+
+**Ver:** [krenergy.pages.dev](https://krenergy.pages.dev)
 
 ## O problema
 
@@ -17,6 +19,7 @@ Uma coleção com muitas edições da mesma bebida é difícil de gerir de memó
 
 - Next.js 16 (App Router), React 19 e TypeScript
 - Tailwind CSS 4 e Motion
+- Three.js para as latas em 3D
 - Supabase (Postgres, autenticação e ficheiros)
 - Cloudflare Workers, através do OpenNext
 
@@ -31,6 +34,10 @@ npm run logo
 ```
 
 Ficheiros e regras de uso em [brand](brand/README.md). As ideias que ficaram pelo caminho estão em [docs/logo](docs/logo/README.md).
+
+## As latas são código
+
+A página inicial mostra uma lata em 3D que roda com o scroll e troca de rótulo a cada volta. Os seis rótulos, o cenário e a lata são desenhados no browser, sem imagens nem modelos descarregados. Cada lata define também as cores do site. Está tudo em `src/components/latas`.
 
 ## Correr localmente
 

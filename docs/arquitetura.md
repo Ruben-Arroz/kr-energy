@@ -35,7 +35,7 @@ erDiagram
 | O quê | Onde |
 | --- | --- |
 | Site | Cloudflare Workers, com OpenNext |
-| Endereço `kr-energy.pages.dev` | Cloudflare Pages, que entrega os pedidos ao site (pasta `endereco`) |
+| Endereço `krenergy.pages.dev` | Cloudflare Pages, que entrega os pedidos ao site (pasta `endereco`) |
 | Base de dados, login e fotos | Supabase |
 | Código | GitHub |
 
@@ -43,4 +43,4 @@ O plano grátis da Cloudflare dá 10 ms de processador por pedido. As páginas p
 
 ## Estado
 
-O modelo de dados e as regras de segurança estão implementados em `supabase/migrations`. As páginas e o painel ainda não.
+O modelo de dados e as regras de segurança estão implementados em `supabase/migrations`. A página inicial está feita. A galeria e o painel ainda não.

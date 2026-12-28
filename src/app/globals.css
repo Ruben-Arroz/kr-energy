@@ -8,11 +8,13 @@
 
 @layer base {
   html {
+    --fundo: var(--color-tinta);
+    --texto: var(--color-papel);
+    background: var(--fundo);
     color-scheme: dark;
   }
 
   body {
-    background: var(--color-tinta);
-    color: var(--color-papel);
+    color: var(--texto);
   }
 }

@@ -1,11 +1,35 @@
-import { Logo } from "@/components/ui/logo";
+import { Inicio } from "@/components/latas/inicio";
+import e from "@/components/latas/inicio.module.css";
 
 export default function Home() {
   return (
-    <main className="grid min-h-dvh place-items-center p-8">
-      <h1>
-        <Logo variante="vertical" className="h-[70dvh] max-h-[40rem] w-auto" />
-      </h1>
-    </main>
+    <Inicio>
+      <section id="marca" className={e.marca}>
+        <h2>Primeiro a coleção, depois a bebida</h2>
+        <div>
+          <p>
+            A KR Energy ainda não está à venda. É a bebida que queremos fazer, e estas são as latas que já imaginámos
+            para ela.
+          </p>
+          <p>Tudo começou com uma coleção: cerca de 150 latas de energéticos de todo o lado.</p>
+        </div>
+      </section>
+      <section className={e.caminhos}>
+        <div id="colecao">
+          <h2>A minha coleção</h2>
+          <p>Cada lata com a sua página: marca, sabor, ano e a história da edição.</p>
+          <p className={e.breve}>Em breve</p>
+        </div>
+        <div id="apoiar">
+          <h2>Apoiar a KR Energy</h2>
+          <p>Uma forma de ajudar a pagar a primeira produção.</p>
+          <p className={e.breve}>Em breve</p>
+        </div>
+      </section>
+      <footer className={e.rodape}>
+        <p>Sabores, nomes e rótulos provisórios.</p>
+        <a href="https://github.com/Ruben-Arroz/kr-energy">Código no GitHub</a>
+      </footer>
+    </Inicio>
   );
 }
