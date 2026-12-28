@@ -34,7 +34,7 @@ erDiagram
 
 | O quê | Onde |
 | --- | --- |
-| Site | Vercel |
+| Site | Netlify |
 | Base de dados, login e fotos | Supabase |
 | Código | GitHub |
 
