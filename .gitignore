@@ -44,3 +44,8 @@ next-env.d.ts
 # dados pessoais da coleção
 /privado/
 /backups/
+
+# cloudflare
+/.open-next/
+/.wrangler/
+.dev.vars*

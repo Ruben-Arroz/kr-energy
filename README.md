@@ -18,6 +18,7 @@ Uma coleção com muitas edições da mesma bebida é difícil de gerir de memó
 - Next.js 16 (App Router), React 19 e TypeScript
 - Tailwind CSS 4 e Motion
 - Supabase (Postgres, autenticação e ficheiros)
+- Cloudflare Workers, através do OpenNext
 
 As decisões e o modelo de dados estão em [docs/arquitetura.md](docs/arquitetura.md).
 
@@ -45,6 +46,7 @@ npm run dev
 | --- | --- |
 | `npm run dev` | Servidor de desenvolvimento |
 | `npm run build` | Versão de produção |
+| `npm run cf:preview` | Constrói e corre o site no motor da Cloudflare |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Verificação de tipos |
 | `npm run logo` | Gera os ficheiros da marca |

@@ -34,9 +34,11 @@ erDiagram
 
 | O quê | Onde |
 | --- | --- |
-| Site | Netlify |
+| Site | Cloudflare Workers, com OpenNext |
 | Base de dados, login e fotos | Supabase |
 | Código | GitHub |
+
+O plano grátis da Cloudflare dá 10 ms de processador por pedido. As páginas públicas são geradas antes e servidas prontas, em vez de montadas a cada visita. O tempo à espera da base de dados não conta para esse limite.
 
 ## Estado
 
