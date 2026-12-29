@@ -9,7 +9,7 @@ Catálogo e gestor de uma coleção de cerca de 150 latas de bebidas energética
 
 **Estado:** em desenvolvimento. A página inicial, a identidade visual e a base de dados estão feitas. A galeria e o painel ainda não.
 
-**Ver:** [krenergy.pages.dev](https://krenergy.pages.dev)
+**Ver:** [krenergy.pt](https://krenergy.pt)
 
 ## O problema
 

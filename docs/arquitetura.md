@@ -35,7 +35,8 @@ erDiagram
 | O quê | Onde |
 | --- | --- |
 | Site | Cloudflare Workers, com OpenNext |
-| Endereço `krenergy.pages.dev` | Cloudflare Pages, que entrega os pedidos ao site (pasta `endereco`) |
+| Endereço `krenergy.pt` | Domínio próprio, com DNS na Cloudflare, ligado diretamente ao site |
+| Endereço de reserva `krenergy.pages.dev` | Cloudflare Pages, que entrega os pedidos ao site (pasta `endereco`) |
 | Base de dados, login e fotos | Supabase |
 | Código | GitHub |
 
