@@ -4,6 +4,9 @@
   --color-tinta: #161717;
   --color-papel: #f4f5f3;
   --color-aluminio: #c9cdcb;
+  --color-erro: #a3231a;
+  --font-titulo: var(--letra-titulo), sans-serif;
+  --font-texto: var(--letra-texto), system-ui, sans-serif;
 }
 
 @layer base {
@@ -16,5 +19,12 @@
 
   body {
     color: var(--texto);
+  }
+
+  /* O painel é claro: lê-se melhor com a luz forte de um supermercado. */
+  html:has([data-admin]) {
+    --fundo: var(--color-papel);
+    --texto: var(--color-tinta);
+    color-scheme: light;
   }
 }

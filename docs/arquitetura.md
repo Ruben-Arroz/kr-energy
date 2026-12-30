@@ -30,6 +30,16 @@ erDiagram
 - Ter conta não dá permissão para gravar. Só escreve quem estiver numa lista de membros, e apenas nas suas próprias linhas.
 - A chave usada no browser é a publishable key da Supabase, que só vê o que as políticas permitem.
 
+## Painel
+
+- Corre todo no browser e fala diretamente com a Supabase. O servidor só entrega páginas prontas, iguais para toda a gente. Quem protege os dados são as regras da base de dados.
+- Entra-se com a conta Google, pelo botão oficial. Não há palavras-passe guardadas nem chaves secretas no projeto.
+- As gravações com vários passos (lata nova, mudança de nomes, apagar) são funções na base de dados: ou fica tudo gravado ou nada.
+- A coleção é carregada de uma vez e guardada no aparelho. A pesquisa é local, por isso responde logo e continua a funcionar se a rede falhar com o painel aberto.
+- A pesquisa separa o que bate certo do que é só parecido, para uma gralha não parecer um "não tens".
+- O leitor de códigos de barras usa o do browser quando existe. Nos outros descarrega um, servido pelo próprio site.
+- As fotos são reduzidas no aparelho antes do envio, em duas versões: ficha e lista.
+
 ## Alojamento
 
 | O quê | Onde |
@@ -44,4 +54,4 @@ O plano grátis da Cloudflare dá 10 ms de processador por pedido. As páginas p
 
 ## Estado
 
-O modelo de dados e as regras de segurança estão implementados em `supabase/migrations`. A página inicial está feita. A galeria e o painel ainda não.
+O modelo de dados e as regras de segurança estão implementados em `supabase/migrations`. A página inicial e o painel estão feitos. A galeria ainda não.

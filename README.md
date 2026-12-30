@@ -7,7 +7,7 @@
 
 Catálogo e gestor de uma coleção de cerca de 150 latas de bebidas energéticas: uma galeria pública para as ver e um painel privado para as gerir a partir do telemóvel.
 
-**Estado:** em desenvolvimento. A página inicial, a identidade visual e a base de dados estão feitas. A galeria e o painel ainda não.
+**Estado:** em desenvolvimento. A página inicial, a identidade visual, a base de dados e o painel privado estão feitos. A galeria ainda não.
 
 **Ver:** [krenergy.pt](https://krenergy.pt)
 
