@@ -21,7 +21,9 @@ const suave = (v: number) => {
   const t = limita(v);
   return t * t * (3 - 2 * t);
 };
-const pausa = () => new Promise((r) => setTimeout(r));
+const pausa = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+// Com pouca rede, um ficheiro que falhou costuma chegar à segunda
+const insiste = <T,>(pede: () => Promise<T>) => pede().catch(() => pausa(1200).then(pede));
 
 // Cada visita abre numa lata diferente da anterior
 function sorteia() {
@@ -38,9 +40,24 @@ function sorteia() {
 }
 
 type Estado = "carrega" | "pronto" | "falhou";
+type Cena = {
+  prepara: (i: number) => void;
+  fecha: () => void;
+  emCima: (x: number, y: number) => number;
+  desenha: (e: Record<"pos" | "abre" | "final" | "rx" | "ry" | "giro" | "sobre", number>) => void;
+};
+
+const DESCRICAO = "Lata KR Energy. Arrasta para a rodar.";
+
+/** Em krenergy.pt/?diag mostra porque é que não houve 3D, para se poder ver num telemóvel. */
+function Diagnostico({ motivo }: { motivo: string }) {
+  if (!new URLSearchParams(location.search).has("diag")) return null;
+  return <p className={e.diagnostico}>{motivo}</p>;
+}
 
 export function Inicio({ children }: { children: React.ReactNode }) {
   const tela = useRef<HTMLCanvasElement>(null);
+  const telaPlana = useRef<HTMLCanvasElement>(null);
   const legenda = useRef<HTMLDivElement>(null);
   const dica = useRef<HTMLParagraphElement>(null);
   const fila = useRef<HTMLDivElement>(null);
@@ -49,9 +66,13 @@ export function Inicio({ children }: { children: React.ReactNode }) {
   const [feitas, setFeitas] = useState(0);
   const [tema, setTema] = useState(0);
   const [sobre, setSobre] = useState(-1);
+  // Sem WebGL, as mesmas latas são desenhadas no segundo canvas
+  const [plano, setPlano] = useState(false);
+  const [motivo, setMotivo] = useState("");
 
   useEffect(() => {
-    const canvas = tela.current!;
+    const canvas3d = tela.current!;
+    const canvas2d = telaPlana.current!;
     const raiz = document.documentElement;
     const ouvintes = new AbortController();
     const { signal } = ouvintes;
@@ -77,22 +98,64 @@ export function Inicio({ children }: { children: React.ReactNode }) {
         titulo: estilo.getPropertyValue("--letra-titulo").trim(),
         texto: estilo.getPropertyValue("--letra-texto").trim(),
       };
-      const [{ cria }, { usaLetras }] = await Promise.all([
-        import("./cena"),
-        import("./rotulos"),
-        document.fonts.load(`800 40px ${letras.titulo}`),
-        document.fonts.load(`600 20px ${letras.texto}`),
+      const [{ usaLetras }] = await Promise.all([
+        insiste(() => import("./rotulos")),
+        // Sem as letras do site, os rótulos saem com as do sistema: não é razão para não haver latas
+        Promise.allSettled([
+          document.fonts.load(`800 40px ${letras.titulo}`),
+          document.fonts.load(`600 20px ${letras.texto}`),
+        ]),
       ]);
       if (signal.aborted) return;
       usaLetras(letras);
-      const cena = cria(canvas);
-      fecha = cena.fecha;
-      for (let k = 0; k < N; k++) {
-        cena.prepara(mod(inicial + k, N));
-        setFeitas(k + 1);
-        await pausa();
+
+      const monta = async (nova: Cena) => {
+        try {
+          for (let k = 0; k < N && !signal.aborted; k++) {
+            nova.prepara(mod(inicial + k, N));
+            setFeitas(k + 1);
+            await pausa();
+          }
+        } catch (erro) {
+          nova.fecha();
+          throw erro;
+        }
+        if (signal.aborted) nova.fecha();
+        return nova;
+      };
+      const montaPlana = async (erro: unknown) => {
+        console.warn("sem 3D:", erro);
+        setMotivo(String(erro));
+        const { cria } = await insiste(() => import("./cena-plana"));
+        // Já visível, para a cena poder medir o ecrã
+        canvas3d.hidden = true;
+        canvas2d.hidden = false;
+        setPlano(true);
+        return monta(cria(canvas2d));
+      };
+      let substituta: Promise<Cena> | undefined;
+      let cena: Cena;
+      try {
+        const { cria } = await insiste(() => import("./cena"));
+        cena = await monta(
+          cria(canvas3d, (erro: unknown) => {
+            if (substituta || signal.aborted) return;
+            substituta = montaPlana(erro);
+            void substituta.then((nova) => {
+              if (signal.aborted) return;
+              cena?.fecha();
+              cena = nova;
+              fecha = nova.fecha;
+            });
+          }),
+        );
+        if (substituta) cena = await substituta;
+      } catch (erro) {
         if (signal.aborted) return;
+        cena = await montaPlana(erro);
       }
+      if (signal.aborted) return;
+      fecha = cena.fecha;
       pinta(inicial);
 
       let desvio = inicial;
@@ -123,30 +186,33 @@ export function Inicio({ children }: { children: React.ReactNode }) {
         },
         { signal },
       );
-      canvas.addEventListener(
-        "pointerdown",
-        (ev) => {
-          agarrada = true;
-          xAnterior = ev.clientX;
-          canvas.dataset.cursor = "agarra";
-          if (ev.pointerType === "mouse") canvas.setPointerCapture(ev.pointerId);
-        },
-        { signal },
-      );
+      const telas = [canvas3d, canvas2d];
       const larga = () => {
         agarrada = false;
-        delete canvas.dataset.cursor;
+        for (const t of telas) delete t.dataset.cursor;
       };
       addEventListener("pointerup", larga, { signal });
       addEventListener("pointercancel", larga, { signal });
-      canvas.addEventListener(
-        "click",
-        (ev) => {
-          const i = final > 0.7 ? cena.emCima(ev.clientX, ev.clientY) : -1;
-          if (i >= 0) alvo += mod(i - Math.round(posicao - desvio + alvo), N);
-        },
-        { signal },
-      );
+      for (const canvas of telas) {
+        canvas.addEventListener(
+          "pointerdown",
+          (ev) => {
+            agarrada = true;
+            xAnterior = ev.clientX;
+            canvas.dataset.cursor = "agarra";
+            if (ev.pointerType === "mouse") canvas.setPointerCapture(ev.pointerId);
+          },
+          { signal },
+        );
+        canvas.addEventListener(
+          "click",
+          (ev) => {
+            const i = final > 0.7 ? cena.emCima(ev.clientX, ev.clientY) : -1;
+            if (i >= 0) alvo += mod(i - Math.round(posicao - desvio + alvo), N);
+          },
+          { signal },
+        );
+      }
       muda.current = () => {
         alvo += 1;
       };
@@ -180,7 +246,7 @@ export function Inicio({ children }: { children: React.ReactNode }) {
           final > 0.7 && !semRato ? cena.emCima(((mx + 1) / 2) * innerWidth, ((my + 1) / 2) * innerHeight) : -1;
         if (novo !== debaixo) {
           debaixo = novo;
-          canvas.toggleAttribute("data-aponta", novo >= 0);
+          for (const t of telas) t.toggleAttribute("data-aponta", novo >= 0);
           setSobre(novo);
         }
 
@@ -203,6 +269,7 @@ export function Inicio({ children }: { children: React.ReactNode }) {
     abre().catch((erro) => {
       if (signal.aborted) return;
       console.error(erro);
+      setMotivo(String(erro));
       setEstado("falhou");
     });
 
@@ -254,12 +321,14 @@ export function Inicio({ children }: { children: React.ReactNode }) {
           <Logo variante="vertical" className={e.logoEspera} />
           <p role="status" data-3d={estado === "falhou" ? undefined : ""}>
             {estado === "falhou"
-              ? "Este browser não conseguiu abrir as latas em 3D. O resto da página está aqui em baixo."
+              ? "As latas não chegaram a carregar. Confirma a ligação e volta a abrir a página."
               : `A desenhar as latas, ${feitas} de ${N}`}
           </p>
         </div>
 
-        <canvas ref={tela} className={e.tela} data-3d role="img" aria-label="Lata KR Energy em 3D. Arrasta para a rodar." />
+        <canvas ref={tela} className={e.tela} data-3d hidden={plano} role="img" aria-label={DESCRICAO} />
+        <canvas ref={telaPlana} className={e.tela} data-3d hidden={!plano} role="img" aria-label={DESCRICAO} />
+        {motivo && <Diagnostico motivo={motivo} />}
         <div id="latas" className={e.palco} data-3d style={{ height: ALTURA }} />
 
         <div ref={legenda} className={e.legenda} data-3d aria-live="polite">

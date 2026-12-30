@@ -115,8 +115,30 @@ function gotas() {
   return t;
 }
 
-export function cria(tela) {
-  const render = new THREE.WebGLRenderer({ canvas: tela, antialias: true, powerPreference: "high-performance" });
+// Há telemóveis que recusam o pedido mais exigente e aceitam um mais simples
+function abreWebGL(canvas) {
+  try {
+    return new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  } catch {
+    return new THREE.WebGLRenderer({ canvas });
+  }
+}
+
+// avaria: chamada se a placa gráfica deixar de responder ou não aceitar os materiais
+export function cria(tela, avaria) {
+  const render = abreWebGL(tela);
+  render.debug.onShaderError = (gl, programa) =>
+    avaria(new Error(`materiais recusados: ${gl.getProgramInfoLog(programa) ?? ""}`));
+  // O sistema pode tirar a placa gráfica à página. Quase sempre a devolve logo a seguir.
+  let espera = 0;
+  const perdeu = () => {
+    clearTimeout(espera);
+    espera = setTimeout(() => {
+      if (document.hidden) perdeu();
+      else if (render.getContext().isContextLost()) avaria(new Error("placa gráfica perdida"));
+    }, 2500);
+  };
+  tela.addEventListener("webglcontextlost", perdeu);
   render.toneMapping = THREE.NeutralToneMapping;
   render.toneMappingExposure = 1.05;
   const cena = new THREE.Scene(),
@@ -313,6 +335,8 @@ export function cria(tela) {
     prepara,
     fecha() {
       removeEventListener("resize", mede);
+      tela.removeEventListener("webglcontextlost", perdeu);
+      clearTimeout(espera);
       [...rot, ...fun].forEach((t) => t?.dispose());
       render.dispose();
     },

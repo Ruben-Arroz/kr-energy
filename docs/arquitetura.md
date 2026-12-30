@@ -28,6 +28,7 @@ erDiagram
 - Row Level Security em todas as tabelas. O acesso é decidido na base de dados, não só na interface.
 - Preços, localização e notas não têm leitura pública.
 - Ter conta não dá permissão para gravar. Só escreve quem estiver numa lista de membros, e apenas nas suas próprias linhas.
+- Todas as páginas têm política de conteúdo (CSP), HTTPS obrigatório e não abrem dentro de outros sites. A câmara só está autorizada no painel.
 - A chave usada no browser é a publishable key da Supabase, que só vê o que as políticas permitem.
 
 ## Painel
@@ -39,6 +40,19 @@ erDiagram
 - A pesquisa separa o que bate certo do que é só parecido, para uma gralha não parecer um "não tens".
 - O leitor de códigos de barras usa o do browser quando existe. Nos outros descarrega um, servido pelo próprio site.
 - As fotos são reduzidas no aparelho antes do envio, em duas versões: ficha e lista.
+- Uma lata sem foto procura logo sugestões no Open Food Facts. Só fica gravada a que a pessoa escolher, com o endereço de onde veio.
+
+## Cópias de segurança
+
+- O painel é o único sítio onde os dados mudam, por isso é ele que faz as cópias: segundos depois de cada mudança envia os dados e as fotos novas para `/api/copia`, que os guarda no Workers KV da Cloudflare. Fica uma cópia por dia, sem prazo para acabar.
+- Não há chaves secretas. O pedido leva a sessão da pessoa e é a base de dados que confirma se é membro.
+- Uma coleção vazia nunca substitui uma cópia.
+- `node scripts/repor.mjs copia.json > repor.sql` transforma uma cópia descarregada do painel em SQL, para correr numa base de dados com as migrações aplicadas e sem latas. Se a conta for outra, junta-se `--dono <id>`. As fotos voltam à parte, do Workers KV para a pasta `latas`.
+- Uma tarefa agendada lê a base de dados de 6 em 6 horas, porque o plano grátis da Supabase pausa projetos sem uso.
+
+## Latas sem 3D
+
+A página inicial tenta abrir o WebGL e, se o aparelho recusar ou a placa gráfica falhar a meio, passa para `cena-plana.js`: corta o rótulo em tiras e coloca-as como se veriam numa superfície redonda. `/?diag` mostra o motivo no ecrã.
 
 ## Alojamento
 
