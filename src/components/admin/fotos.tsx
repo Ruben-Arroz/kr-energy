@@ -1,12 +1,14 @@
 "use client";
 
-import { ClipboardPaste, ImageUp } from "lucide-react";
+import { ClipboardPaste, ImageUp, Search } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { caminhoMini, mensagemErro, urlFoto, type FotoLata, type Lata } from "@/lib/catalogo";
 import { apagaFoto, juntaFoto } from "@/lib/foto";
+import { descarregaFoto } from "@/lib/procura-fotos";
 import { supabase } from "@/lib/supabase";
 import { usePainel } from "./painel";
 import { Botao, Campo, Erro } from "./pecas";
+import { SugestoesFotos } from "./sugestoes-fotos";
 
 export function Fotos({ lata }: { lata: Lata }) {
   const { dono, recarrega } = usePainel();
@@ -15,6 +17,7 @@ export function Fotos({ lata }: { lata: Lata }) {
   const [erro, setErro] = useState("");
   const [estado, setEstado] = useState("");
   const [aApagar, setAApagar] = useState<number | null>(null);
+  const [aProcurar, setAProcurar] = useState(!lata.fotos.length);
 
   async function faz(nome: string, tarefa: () => Promise<void>) {
     setErro("");
@@ -113,6 +116,22 @@ export function Fotos({ lata }: { lata: Lata }) {
             </li>
           ))}
         </ul>
+      )}
+      {aProcurar ? (
+        <SugestoesFotos
+          lata={lata}
+          ocupado={!!estado}
+          escolhe={(s) =>
+            faz("A guardar a foto", async () => {
+              await juntaFoto(lata, dono, await descarregaFoto(s), s.pagina);
+              setAProcurar(false);
+            })
+          }
+        />
+      ) : (
+        <Botao estilo="leve" disabled={!!estado} onClick={() => setAProcurar(true)}>
+          <Search aria-hidden size={22} /> Procurar outra na internet
+        </Botao>
       )}
       <Campo
         rotulo="Link de onde veio a foto"

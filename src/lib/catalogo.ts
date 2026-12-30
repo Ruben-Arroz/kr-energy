@@ -144,5 +144,6 @@ export function mensagemErro(erro: unknown) {
   if (code === "23505") return "Já existe uma marca ou um produto com esse nome.";
   if (code === "42501") return "Esta conta não tem permissão para gravar.";
   if (/fetch|network|load failed/i.test(message)) return "Sem ligação. Nada foi gravado: tenta outra vez.";
+  if (message.startsWith("A foto já não")) return message;
   return `Não deu para gravar. ${message}`.trim();
 }

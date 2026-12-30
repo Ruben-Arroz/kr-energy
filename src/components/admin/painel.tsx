@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { carregaTabelas, guardaCopia, juntaLatas, leCopia, type Lata, type Tabelas } from "@/lib/catalogo";
+import { copiaSeMudou } from "@/lib/copias";
 import { configurado, supabase } from "@/lib/supabase";
 import { Entrar } from "./entrar";
 import { Botao, Erro, Titulo } from "./pecas";
@@ -107,6 +108,13 @@ function Catalogo({ dono, email, children }: { dono: string; email: string; chil
       window.removeEventListener("online", aoVoltar);
     };
   }, [recarrega]);
+
+  // Cópia de segurança, uns segundos depois da última mudança. Se falhar, tenta na próxima.
+  useEffect(() => {
+    if (!tabelas || !atualizado) return;
+    const espera = setTimeout(() => copiaSeMudou(dono, tabelas).catch((e) => console.warn(e)), 4000);
+    return () => clearTimeout(espera);
+  }, [dono, tabelas, atualizado]);
 
   const latas = useMemo(() => (tabelas ? juntaLatas(tabelas) : []), [tabelas]);
   const valor = useMemo(

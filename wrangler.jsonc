@@ -1,10 +1,14 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "www",
-  "main": ".open-next/worker.js",
+  "main": "trabalhador.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "www" }],
+  // Cópias de segurança da coleção
+  "kv_namespaces": [{ "binding": "COPIAS", "id": "a286d2351acb45a0acd60748e896de71" }],
+  // De 6 em 6 horas, uma leitura para a base de dados não ser pausada por falta de uso
+  "triggers": { "crons": ["17 */6 * * *"] },
   "observability": { "enabled": true }
 }
