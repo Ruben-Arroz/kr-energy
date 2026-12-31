@@ -156,13 +156,13 @@
   }
 
   .indice {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     margin: 20px 0 0;
     border-radius: 16px;
     overflow: hidden;
   }
 
-  .indice a:nth-last-child(-n + 3) {
+  .indice a:nth-last-child(-n + 4) {
     border-bottom: 0;
   }
 

@@ -1,612 +1,71 @@
 // Rótulos das latas KR, desenhados por código. A arte repete-se na horizontal para dar a volta à lata.
+import { ARTE } from "./artes";
+import { FRUTA } from "./frutas";
+import { FRUTA_DA_ARTE } from "./latas";
 import { KR, ENERGY } from "./logo-plana";
 import { FORMATOS } from "./medidas";
+import { PADRAO } from "./padroes";
 import { VOLTA } from "./simbolo-volta";
+import { emVolta } from "./tinta";
 
 export const W = 2048,
   H = 1456;
-const T = Math.PI * 2;
 
-// Números aleatórios com semente: o rótulo sai sempre igual
-const sorte = (s) => () => {
-  s = (s + 0x6d2b79f5) | 0;
-  let t = Math.imul(s ^ (s >>> 15), 1 | s);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-};
-const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
-const mistura = (a, b, t) => {
-  const x = hex(a),
-    y = hex(b);
-  return (
-    "#" +
-    x
-      .map((v, i) =>
-        Math.round(v + (y[i] - v) * t)
-          .toString(16)
-          .padStart(2, "0"),
-      )
-      .join("")
-  );
-};
-// Desenha também dos dois lados, para não haver costura
-const emVolta = (g, w, x, r, f) => {
-  for (const d of [-w, 0, w])
-    if (x + d > -r && x + d < w + r) {
-      g.save();
-      g.translate(x + d, 0);
-      f();
-      g.restore();
-    }
-};
-
-const ARTE = {
-  // Alumínio à vista, com barras altas como as hastes da logo
-  original(g, w, h, c) {
-    g.fillStyle = c[0];
-    g.fillRect(0, 0, w, h);
-    const r = sorte(4);
-    let x = 0;
-    while (x < w) {
-      const l = (0.004 + r() * 0.03) * w;
-      g.fillStyle = r() < 0.5 ? c[1] : c[2];
-      g.globalAlpha = 0.25 + r() * 0.5;
-      const a = r() * h * 0.5;
-      g.fillRect(x, r() < 0.5 ? 0 : a, l * 0.6, h - a);
-      x += l;
-    }
-    g.globalAlpha = 1;
+// Onde ficam as frutas: [x, y, inclinação, tamanho]. traco e luz são cores do próprio desenho.
+const LUGARES = {
+  calcada: {
+    traco: 1,
+    luz: 0,
+    onde: [
+      [0.13, 0.2, 0, 1],
+      [0.3, 0.78, 0, 0.8],
+      [0.72, 0.17, 0, 0.85],
+      [0.88, 0.72, 0, 1.05],
+      [0.02, 0.62, 0, 0.7],
+    ],
   },
-
-  // Calçada portuguesa: ondas de pedra, cada pedra cortada à mão
-  calcada(g, w, h, c) {
-    g.fillStyle = c[2];
-    g.fillRect(0, 0, w, h);
-    const r = sorte(11),
-      nx = 128,
-      p = w / nx,
-      ny = Math.ceil(h / p) + 1,
-      V = [];
-    for (let j = 0; j <= ny; j++) {
-      V[j] = [];
-      for (let i = 0; i < nx; i++) V[j][i] = [(r() - 0.5) * p * 0.42, (r() - 0.5) * p * 0.42];
-    }
-    const pt = (i, j) => {
-      const v = V[j][i % nx];
-      return [i * p + v[0], j * p + v[1]];
-    };
-    for (let j = 0; j < ny; j++)
-      for (let i = 0; i < nx; i++) {
-        const x = (i + 0.5) / nx,
-          y = ((j + 0.5) * p) / h;
-        const onda = y * 5.2 + 0.62 * Math.sin(x * T * 4) * (0.75 + 0.25 * Math.sin(y * 9));
-        const escura = ((onda % 1) + 1) % 1 < 0.5;
-        const q = [pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)],
-          m = [q.reduce((s, a) => s + a[0], 0) / 4, q.reduce((s, a) => s + a[1], 0) / 4];
-        g.fillStyle = mistura(escura ? c[1] : c[0], escura ? "#000000" : c[3], r() * 0.28);
-        g.beginPath();
-        q.forEach((a, k) => {
-          const X = m[0] + (a[0] - m[0]) * 0.88,
-            Y = m[1] + (a[1] - m[1]) * 0.88;
-          if (k) g.lineTo(X, Y);
-          else g.moveTo(X, Y);
-        });
-        g.fill();
-      }
-    // Ginjas pousadas na calçada
-    for (const [x, y, e] of [
-      [0.13, 0.2, 1],
-      [0.3, 0.78, 0.8],
-      [0.72, 0.17, 0.85],
-      [0.88, 0.72, 1.05],
-      [0.02, 0.62, 0.7],
-    ])
-      emVolta(g, w, x * w, 200, () => {
-        g.translate(0, y * h);
-        g.scale((e * w) / 2048, (e * w) / 2048);
-        g.lineCap = "round";
-        g.strokeStyle = c[1];
-        g.lineWidth = 20;
-        const pe = () => {
-          g.beginPath();
-          g.moveTo(-52, 40);
-          g.quadraticCurveTo(-30, -60, 40, -118);
-          g.quadraticCurveTo(50, -40, 62, 30);
-          g.stroke();
-        };
-        pe();
-        g.strokeStyle = c[5];
-        g.lineWidth = 9;
-        pe();
-        g.fillStyle = c[5];
-        g.strokeStyle = c[1];
-        g.lineWidth = 7;
-        g.beginPath();
-        g.moveTo(40, -118);
-        g.quadraticCurveTo(100, -180, 168, -128);
-        g.quadraticCurveTo(110, -84, 40, -118);
-        g.fill();
-        g.stroke();
-        for (const [a, b] of [
-          [-52, 72],
-          [64, 62],
-        ]) {
-          g.fillStyle = c[4];
-          g.lineWidth = 9;
-          g.beginPath();
-          g.arc(a, b, 56, 0, T);
-          g.fill();
-          g.stroke();
-          g.strokeStyle = c[0];
-          g.lineWidth = 9;
-          g.beginPath();
-          g.arc(a, b, 36, 3.4, 4.5);
-          g.stroke();
-          g.strokeStyle = c[1];
-        }
-      });
-  },
-
-  // Mar em camadas, com uma rodela de limão a fazer de sol
-  mare(g, w, h, c) {
-    const s = g.createLinearGradient(0, 0, 0, h * 0.6);
-    s.addColorStop(0, c[0]);
-    s.addColorStop(1, c[1]);
-    g.fillStyle = s;
-    g.fillRect(0, 0, w, h);
-    for (const [x, y, R] of [
-      [0.2, 0.25, 0.115],
-      [0.78, 0.2, 0.085],
-    ])
-      emVolta(g, w, x * w, R * w * 1.2, () => {
-        g.translate(0, y * h);
-        const q = R * w;
-        g.fillStyle = c[5];
-        g.beginPath();
-        g.arc(0, 0, q, 0, T);
-        g.fill();
-        g.fillStyle = c[6];
-        g.beginPath();
-        g.arc(0, 0, q * 0.9, 0, T);
-        g.fill();
-        g.fillStyle = c[5];
-        for (let i = 0; i < 10; i++) {
-          g.save();
-          g.rotate((i / 10) * T + 0.15);
-          g.beginPath();
-          g.moveTo(q * 0.09, 0);
-          g.lineTo(q * 0.74, -q * 0.21);
-          g.quadraticCurveTo(q * 0.87, 0, q * 0.74, q * 0.21);
-          g.closePath();
-          g.lineJoin = "round";
-          g.fill();
-          g.restore();
-        }
-      });
-    const r = sorte(8),
-      n = 9;
-    for (let k = 0; k < n; k++) {
-      const t = k / (n - 1),
-        y0 = h * (0.3 + t * 0.62),
-        A = h * (0.035 + t * 0.05),
-        f = Math.round(9 - t * 5),
-        fase = r() * T;
-      // Crista inclinada: a onda sobe devagar e cai depressa
-      const crista = (x) => {
-        const a = (x / w) * T * f + fase,
-          b = a + 0.75 * Math.sin(a);
-        return y0 - A * (Math.pow(0.5 + 0.5 * Math.sin(b), 1.7) * 1.9 - 0.6) - A * 0.35 * Math.sin((x / w) * T * 2 + k);
-      };
-      const linha = (d) => {
-        g.beginPath();
-        for (let x = 0; x <= w; x += 4) {
-          if (x) g.lineTo(x, crista(x) + d);
-          else g.moveTo(x, crista(x) + d);
-        }
-      };
-      linha(0);
-      g.lineTo(w, h);
-      g.lineTo(0, h);
-      g.fillStyle = mistura(c[2], c[3], t);
-      g.fill();
-      g.save();
-      g.clip();
-      g.lineCap = "round";
-      for (let i = 1; i < 9; i++) {
-        g.strokeStyle = mistura(mistura(c[2], c[3], t), i % 2 ? c[4] : c[0], 0.75 - i * 0.075);
-        g.lineWidth = ((7 - i * 0.6) * (0.6 + t * 0.7) * w) / 2048;
-        linha(i * A * 0.34 + i * i * 0.6);
-        g.stroke();
-      }
-      g.restore();
-      g.strokeStyle = c[4];
-      g.lineWidth = ((7 + t * 9) * w) / 2048;
-      linha(0);
-      g.stroke();
-      g.fillStyle = c[4];
-      for (let i = 0; i < 120; i++) {
-        const x = r() * w,
-          d = crista(x),
-          alto = (y0 - d) / A;
-        if (alto > 0.7) {
-          g.beginPath();
-          g.arc(x + r() * 30, d - 8 - r() * A * 0.7, ((2 + r() * (4 + t * 6)) * w) / 2048, 0, T);
-          g.fill();
-        }
-      }
-    }
-  },
-
-  // Lava em faixas, com malaguetas
-  brasa(g, w, h, c) {
-    const r = sorte(21),
-      P = Array.from({ length: 4096 }, r),
-      v = (x, y, nx) => P[((((x % nx) + nx) % nx) * 73 + y * 179 + nx * 31) & 4095];
-    const ruido = (x, y, nx) => {
-      x *= nx;
-      y *= nx * 0.45;
-      const i = Math.floor(x),
-        j = Math.floor(y),
-        a = x - i,
-        b = y - j,
-        s = a * a * (3 - 2 * a),
-        t = b * b * (3 - 2 * b);
-      return (
-        (v(i, j, nx) * (1 - s) + v(i + 1, j, nx) * s) * (1 - t) +
-        (v(i, j + 1, nx) * (1 - s) + v(i + 1, j + 1, nx) * s) * t
-      );
-    };
-    const fw = 512,
-      fh = Math.round((fw * h) / w),
-      F = new Float32Array((fw + 1) * (fh + 1));
-    for (let j = 0; j <= fh; j++)
-      for (let i = 0; i <= fw; i++) {
-        const x = (i % fw) / fw,
-          y = j / fw + 1,
-          a = ruido(x, y, 5) + 0.5 * ruido(x, y, 11),
-          b = ruido(x + 0.37, y + 3, 6);
-        F[j * (fw + 1) + i] =
-          ruido(x + a * 0.16, y + b * 0.5, 7) * 0.75 + ruido(x + b * 0.1, y + a * 0.2, 14) * 0.25 + (j / fh) * 0.55;
-      }
-    const im = g.createImageData(w, h),
-      cor = c.slice(0, 5).map(hex),
-      N = 11;
-    for (let y = 0; y < h; y++)
-      for (let x = 0; x < w; x++) {
-        const X = (x / w) * fw,
-          Y = (y / h) * fh,
-          i = X | 0,
-          j = Y | 0,
-          a = X - i,
-          b = Y - j,
-          o = j * (fw + 1) + i;
-        const z = ((F[o] * (1 - a) + F[o + 1] * a) * (1 - b) + (F[o + fw + 1] * (1 - a) + F[o + fw + 2] * a) * b) * N,
-          k = Math.floor(z),
-          d = z - k,
-          m = d < 0.16 ? 0 : 1 + ((((k * 3) % 4) + 4) % 4),
-          q = cor[m],
-          e = (y * w + x) * 4;
-        im.data[e] = q[0];
-        im.data[e + 1] = q[1];
-        im.data[e + 2] = q[2];
-        im.data[e + 3] = 255;
-      }
-    g.putImageData(im, 0, 0);
-    for (const [x, y, a, e] of [
+  brasa: {
+    traco: 0,
+    luz: 4,
+    onde: [
       [0.12, 0.3, 0.5, 1.15],
       [0.31, 0.72, -0.5, 1],
       [0.7, 0.66, 0.7, 1.1],
       [0.87, 0.25, -0.4, 1.2],
       [0.98, 0.8, 0.2, 0.9],
-    ])
-      emVolta(g, w, x * w, 320, () => {
-        g.translate(0, y * h);
-        g.rotate(a);
-        g.scale((e * w) / 2048, (e * w) / 2048);
-        g.lineJoin = "round";
-        g.strokeStyle = c[0];
-        g.lineWidth = 16;
-        g.beginPath();
-        g.moveTo(-44, -110);
-        g.bezierCurveTo(-70, 10, -20, 130, 96, 196);
-        g.bezierCurveTo(60, 90, 62, 0, 44, -110);
-        g.closePath();
-        g.stroke();
-        g.fillStyle = c[5];
-        g.fill();
-        g.strokeStyle = c[4];
-        g.lineWidth = 11;
-        g.lineCap = "round";
-        g.beginPath();
-        g.moveTo(-22, -70);
-        g.bezierCurveTo(-34, 10, -8, 70, 26, 112);
-        g.stroke();
-        g.strokeStyle = c[0];
-        g.lineWidth = 16;
-        g.fillStyle = c[6];
-        g.beginPath();
-        g.moveTo(-54, -100);
-        g.quadraticCurveTo(-40, -146, -8, -146);
-        g.quadraticCurveTo(0, -190, 34, -206);
-        g.lineTo(46, -190);
-        g.quadraticCurveTo(22, -170, 18, -144);
-        g.quadraticCurveTo(50, -140, 56, -98);
-        g.quadraticCurveTo(0, -126, -54, -100);
-        g.closePath();
-        g.stroke();
-        g.fill();
-      });
-  },
-
-  // Azulejos pintados à mão, com mirtilos nos medalhões
-  azulejo(g, w, h, c) {
-    const r = sorte(5),
-      nx = 10,
-      p = w / nx,
-      ny = Math.ceil(h / p);
-    for (let j = 0; j < ny; j++)
-      for (let i = 0; i < nx; i++) {
-        g.save();
-        g.translate((i + 0.5) * p, (j + 0.5) * p);
-        g.scale(p / 200, p / 200);
-        g.fillStyle = mistura(c[0], c[1], r() * 0.5);
-        g.fillRect(-100, -100, 200, 200);
-        const azul = () => mistura(c[2], c[3], r() * 0.7),
-          par = (i + j) % 2 === 0;
-        for (let q = 0; q < 4; q++) {
-          g.save();
-          g.rotate((q * Math.PI) / 2);
-          g.lineCap = "round";
-          g.fillStyle = azul();
-          g.beginPath();
-          g.arc(-100, -100, 74, 0, Math.PI / 2);
-          g.lineTo(-100, -100);
-          g.fill();
-          g.fillStyle = c[0];
-          g.beginPath();
-          g.arc(-100, -100, 56, 0, Math.PI / 2);
-          g.lineTo(-100, -100);
-          g.fill();
-          g.fillStyle = c[4];
-          g.beginPath();
-          g.arc(-100, -100, 34, 0, Math.PI / 2);
-          g.lineTo(-100, -100);
-          g.fill();
-          g.strokeStyle = azul();
-          g.lineWidth = 5;
-          for (let k = 1; k < 6; k++) {
-            const a = ((k / 6) * Math.PI) / 2;
-            g.beginPath();
-            g.moveTo(-100 + Math.cos(a) * 80, -100 + Math.sin(a) * 80);
-            g.lineTo(-100 + Math.cos(a) * 92, -100 + Math.sin(a) * 92);
-            g.stroke();
-          }
-          if (par) {
-            g.fillStyle = azul();
-            g.beginPath();
-            g.moveTo(0, -18);
-            g.bezierCurveTo(44, -44, 26, -82, 0, -98);
-            g.bezierCurveTo(-26, -82, -44, -44, 0, -18);
-            g.fill();
-            g.strokeStyle = c[0];
-            g.lineWidth = 5;
-            g.beginPath();
-            g.moveTo(0, -32);
-            g.lineTo(0, -80);
-            g.stroke();
-          } else {
-            g.strokeStyle = azul();
-            g.lineWidth = 8;
-            g.beginPath();
-            g.moveTo(-6, -52);
-            g.bezierCurveTo(-40, -60, -34, -96, -8, -88);
-            g.stroke();
-            g.beginPath();
-            g.moveTo(6, -52);
-            g.bezierCurveTo(40, -60, 34, -96, 8, -88);
-            g.stroke();
-          }
-          g.restore();
-        }
-        if (par) {
-          g.fillStyle = c[4];
-          g.beginPath();
-          g.arc(0, 0, 13, 0, T);
-          g.fill();
-        } else {
-          for (const [x, y] of [
-            [-19, 14],
-            [19, 14],
-            [0, -18],
-          ]) {
-            g.fillStyle = c[3];
-            g.beginPath();
-            g.arc(x, y, 23, 0, T);
-            g.fill();
-            g.strokeStyle = c[0];
-            g.lineWidth = 3;
-            g.stroke();
-            g.fillStyle = c[5];
-            g.beginPath();
-            for (let k = 0; k < 10; k++) {
-              const a = (k / 10) * T,
-                q = k % 2 ? 4 : 11;
-              g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q);
-            }
-            g.fill();
-          }
-        }
-        g.strokeStyle = c[5];
-        g.globalAlpha = 0.55;
-        g.lineWidth = 3;
-        g.strokeRect(-100, -100, 200, 200);
-        g.restore();
-      }
-  },
-
-  // Figueira à noite: folhas, figos abertos e lua
-  figueira(g, w, h, c) {
-    const s = g.createLinearGradient(0, 0, 0, h);
-    s.addColorStop(0, c[0]);
-    s.addColorStop(1, c[1]);
-    g.fillStyle = s;
-    g.fillRect(0, 0, w, h);
-    const r = sorte(33),
-      u = w / 2048;
-    for (let i = 0; i < 150; i++) {
-      g.fillStyle = c[7];
-      g.globalAlpha = 0.3 + r() * 0.6;
-      g.beginPath();
-      g.arc(r() * w, r() * h, (1 + r() * 2.6) * u, 0, T);
-      g.fill();
-    }
-    g.globalAlpha = 1;
-    emVolta(g, w, 0.77 * w, 300, () => {
-      g.fillStyle = c[7];
-      g.beginPath();
-      g.arc(0, h * 0.22, 150 * u, 0, T);
-      g.fill();
-      g.fillStyle = mistura(c[7], c[6], 0.3);
-      for (const [x, y, q] of [
-        [-50, -30, 34],
-        [40, 40, 24],
-        [20, -70, 16],
-        [-30, 60, 14],
-      ]) {
-        g.beginPath();
-        g.arc(x * u, h * 0.22 + y * u, q * u, 0, T);
-        g.fill();
-      }
-    });
-    const lobos = [
-      [-2.35, 0.6],
-      [-1.95, 0.42],
-      [-1.3, 0.92],
-      [-0.86, 0.46],
-      [0, 1.12],
-      [0.86, 0.46],
-      [1.3, 0.92],
-      [1.95, 0.42],
-      [2.35, 0.6],
-    ];
-    const folha = (e, cor, nervo) => {
-      const P = lobos.map(([a, q]) => [Math.sin(a) * q * e, -Math.cos(a) * q * e]);
-      g.beginPath();
-      g.moveTo(0, e * 0.22);
-      P.forEach((p, k) => {
-        const o = k ? P[k - 1] : [0, e * 0.22],
-          ponta = k % 2 === 0,
-          n = Math.hypot(p[0], p[1]),
-          t = [-p[1] / n, p[0] / n],
-          b = e * 0.24;
-        if (ponta) g.bezierCurveTo(o[0] * 1.05, o[1] * 1.05, p[0] - t[0] * b, p[1] - t[1] * b, p[0], p[1]);
-        else
-          g.bezierCurveTo(
-            o[0] + (-o[1] / Math.hypot(...o)) * b,
-            o[1] + (o[0] / Math.hypot(...o)) * b,
-            p[0] * 1.05,
-            p[1] * 1.05,
-            p[0],
-            p[1],
-          );
-      });
-      const f = P.at(-1),
-        n = Math.hypot(...f);
-      g.bezierCurveTo(f[0] - (f[1] / n) * e * 0.24, f[1] + (f[0] / n) * e * 0.24, 0, e * 0.22, 0, e * 0.22);
-      g.fillStyle = cor;
-      g.fill();
-      g.strokeStyle = nervo;
-      g.lineCap = "round";
-      for (const k of [0, 2, 4, 6, 8]) {
-        const p = P[k];
-        g.lineWidth = e * 0.022;
-        g.beginPath();
-        g.moveTo(0, e * 0.2);
-        g.quadraticCurveTo(p[0] * 0.3, p[1] * 0.35, p[0] * 0.86, p[1] * 0.86);
-        g.stroke();
-        g.lineWidth = e * 0.01;
-        for (const q of [0.45, 0.6, 0.73])
-          for (const l of [-1, 1]) {
-            const x = p[0] * q,
-              y = p[1] * q,
-              m = Math.atan2(p[1], p[0]) + l * 0.75;
-            g.beginPath();
-            g.moveTo(x, y);
-            g.lineTo(x + Math.cos(m) * e * 0.15, y + Math.sin(m) * e * 0.15);
-            g.stroke();
-          }
-      }
-      g.lineWidth = e * 0.045;
-      g.beginPath();
-      g.moveTo(0, e * 0.2);
-      g.quadraticCurveTo(e * 0.04, e * 0.45, -e * 0.06, e * 0.62);
-      g.stroke();
-    };
-    const figo = (e) => {
-      g.lineWidth = e * 0.07;
-      g.strokeStyle = c[0];
-      const forma = (k) => {
-        g.beginPath();
-        g.moveTo(0, -e * 1.25 * k);
-        g.bezierCurveTo(e * 0.22 * k, -e * 0.8 * k, e * k, -e * 0.45 * k, e * 0.95 * k, e * 0.25 * k);
-        g.bezierCurveTo(e * 0.85 * k, e * 1.05 * k, -e * 0.85 * k, e * 1.05 * k, -e * 0.95 * k, e * 0.25 * k);
-        g.bezierCurveTo(-e * k, -e * 0.45 * k, -e * 0.22 * k, -e * 0.8 * k, 0, -e * 1.25 * k);
-      };
-      forma(1);
-      g.fillStyle = c[4];
-      g.fill();
-      g.stroke();
-      forma(0.87);
-      g.fillStyle = c[7];
-      g.fill();
-      forma(0.72);
-      g.fillStyle = c[5];
-      g.fill();
-      for (let i = 0; i < 90; i++) {
-        const a = r() * T,
-          q = Math.sqrt(r()) * 0.6 * e;
-        if (q < e * 0.17) continue;
-        const x = Math.cos(a) * q,
-          y = Math.sin(a) * q * 1.05 + e * 0.12;
-        g.fillStyle = i % 3 ? c[7] : c[4];
-        g.beginPath();
-        g.ellipse(x, y, e * 0.036, e * 0.017, a, 0, T);
-        g.fill();
-      }
-      g.fillStyle = mistura(c[5], c[0], 0.55);
-      g.beginPath();
-      g.ellipse(0, e * 0.12, e * 0.1, e * 0.2, 0, 0, T);
-      g.fill();
-    };
-    const F = [];
-    for (let i = 0; i < 46; i++) {
-      const t = i / 45,
-        y = i % 2 ? 1.02 - Math.pow(r(), 1.5) * 0.62 : r() * 1.04;
-      F.push([r(), y, (r() - 0.5) * 3.4, 120 + r() * 95 + t * 45, t]);
-    }
-    F.forEach(([x, y, a, e, t]) => {
-      if (y < 0.4 && Math.abs(x - 0.77) < 0.13) return;
-      const cor = mistura(c[2], c[3], Math.min(1, t * 0.8 + r() * 0.3));
-      emVolta(g, w, x * w, 400, () => {
-        g.translate(0, y * h);
-        g.rotate(a);
-        folha(e * u, cor, mistura(cor, c[6], 0.45));
-      });
-    });
-    for (const [x, y, a, e] of [
-      [0.1, 0.34, -0.3, 92],
-      [0.24, 0.8, 0.35, 104],
-      [0.69, 0.74, -0.25, 108],
-      [0.9, 0.52, 0.3, 96],
-      [0.98, 0.9, -0.1, 80],
-    ])
-      emVolta(g, w, x * w, 260, () => {
-        g.translate(0, y * h);
-        g.rotate(a);
-        figo(e * u);
-      });
+    ],
   },
 };
+const A_FRENTE = [
+  [0.335, 0.25, -0.12, 1.12],
+  [0.667, 0.7, 0.16, 1.2],
+  [0.235, 0.12, 0.3, 0.85],
+  [0.77, 0.24, -0.25, 0.95],
+  [0.35, 0.9, 0.35, 0.8],
+];
+
+/** O desenho sem as letras: a arte e, por cima, a fruta. */
+function pinta(g, w, h, l, c) {
+  const arte = ARTE[l.arte] ?? PADRAO[l.arte],
+    fruta = FRUTA[l.fruta ?? FRUTA_DA_ARTE[l.arte]];
+  arte(g, w, h, c, l.variacao ?? 0);
+  // Só leva fruta quem lhe guarda duas cores, as últimas, menos as que já fazem parte do desenho
+  if (!fruta || (ARTE[l.arte] && !LUGARES[l.arte])) return;
+  const { traco, luz, onde } = LUGARES[l.arte] ?? { onde: A_FRENTE },
+    f = {
+      cor: c.at(-2),
+      folha: c.at(-1),
+      traco: c[traco] ?? "#141414",
+      luz: c[luz] ?? "#ffffff",
+    };
+  for (const [x, y, a, e] of onde)
+    emVolta(g, w, x * w, 320, () => {
+      g.translate(0, y * h);
+      g.rotate(a);
+      g.scale((e * w) / W, (e * w) / W);
+      fruta(g, f);
+    });
+}
 
 // Famílias de letra usadas nos rótulos. O site indica as suas, já carregadas.
 const LETRA = { titulo: "Anybody", texto: "'Hanken Grotesk'" };
@@ -615,49 +74,66 @@ export const usaLetras = (l) => Object.assign(LETRA, l);
 const tela = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
 
 // Dados do rótulo. São de exemplo: a bebida ainda não existe.
+const [CENOURA, CAROTENOS, CLOROFILA, CARAMELO] = [
+  "concentrado de cenoura-roxa",
+  "corante (carotenos)",
+  "corante (clorofilinas)",
+  "corante (caramelo)",
+];
+const SIMPLES = { kj: 197, kcal: 46, hc: 11, fruta: "", corante: CARAMELO };
 const FICHA = {
-  original: { kj: 197, kcal: 46, hc: 11, fruta: "", corante: "corante (caramelo)", codigo: "200000000001" },
-  calcada: {
-    kj: 201,
-    kcal: 47,
-    hc: 11.2,
-    fruta: "sumo de ginja a partir de concentrado (5%), ",
-    corante: "concentrado de cenoura-roxa",
-    codigo: "200000000002",
-  },
+  original: SIMPLES,
+  calcada: { kj: 201, kcal: 47, hc: 11.2, fruta: "sumo de ginja a partir de concentrado (5%), ", corante: CENOURA },
   mare: {
     kj: 176,
     kcal: 41,
     hc: 9.8,
     fruta: "sumo de limão a partir de concentrado (4%), flor de sal (0,1%), ",
-    corante: "corante (carotenos)",
-    codigo: "200000000003",
+    corante: CAROTENOS,
   },
-  brasa: {
-    kj: 205,
-    kcal: 48,
-    hc: 11.4,
-    fruta: "polpa de manga (5%), extrato de malagueta, ",
-    corante: "corante (carotenos)",
-    codigo: "200000000004",
-  },
-  azulejo: {
-    kj: 197,
-    kcal: 46,
-    hc: 11,
-    fruta: "sumo de mirtilo a partir de concentrado (5%), ",
-    corante: "concentrado de cenoura-roxa",
-    codigo: "200000000005",
-  },
+  brasa: { kj: 205, kcal: 48, hc: 11.4, fruta: "polpa de manga (5%), extrato de malagueta, ", corante: CAROTENOS },
+  azulejo: { kj: 197, kcal: 46, hc: 11, fruta: "sumo de mirtilo a partir de concentrado (5%), ", corante: CENOURA },
   figueira: {
     kj: 205,
     kcal: 48,
     hc: 11.3,
     fruta: "polpa de figo (3%), sumo de amora a partir de concentrado (2%), ",
-    corante: "concentrado de cenoura-roxa",
-    codigo: "200000000006",
+    corante: CENOURA,
   },
 };
+// O que cada fruta põe na lista de ingredientes
+const sumo = (n) => `sumo de ${n} a partir de concentrado (5%), `;
+const INGREDIENTE = {
+  ginja: [sumo("ginja"), CENOURA],
+  limao: [sumo("limão"), CAROTENOS],
+  lima: [sumo("lima"), CLOROFILA],
+  laranja: [sumo("laranja"), CAROTENOS],
+  framboesa: [sumo("framboesa"), CENOURA],
+  amora: [sumo("amora"), CENOURA],
+  maca: [sumo("maçã"), CLOROFILA],
+  pessego: [sumo("pêssego"), CAROTENOS],
+  manga: ["polpa de manga (5%), ", CAROTENOS],
+  ananas: [sumo("ananás"), CAROTENOS],
+  melancia: [sumo("melancia"), CENOURA],
+  morango: [sumo("morango"), CENOURA],
+  mirtilo: [sumo("mirtilo"), CENOURA],
+  uva: [sumo("uva"), CENOURA],
+  maracuja: [sumo("maracujá"), CAROTENOS],
+  figo: ["polpa de figo (5%), ", CENOURA],
+  coco: ["água de coco (5%), ", CARAMELO],
+  hortela: ["extrato de hortelã, ", CLOROFILA],
+  malagueta: ["extrato de malagueta, ", CAROTENOS],
+};
+const DESENHOS = [...Object.keys(ARTE), ...Object.keys(PADRAO)];
+
+function ficha(l) {
+  const base = FICHA[l.arte] ?? SIMPLES,
+    codigo = `2000000000${String(DESENHOS.indexOf(l.arte) + 1).padStart(2, "0")}`;
+  // Sem fruta escolhida, vale a que o desenho já traz
+  if (l.fruta === undefined && FICHA[l.arte]) return { ...base, codigo };
+  const [fruta, corante] = INGREDIENTE[l.fruta] ?? ["", CARAMELO];
+  return { ...base, fruta, corante, codigo };
+}
 const pt = (n, d = 0) => n.toFixed(d).replace(".", ",");
 
 // Texto em várias linhas. Um ~ é um espaço onde a linha não pode partir. Devolve a altura onde acabou.
@@ -725,7 +201,7 @@ function barras(g, d12, x, y, w, h) {
 // O código de barras e o lugar do símbolo Volta seguem as Especificações Técnicas SDR (v2.0):
 // código na vertical, preto sobre branco, longe das bordas, e símbolo de 10 mm alinhado com ele.
 function costas(g, l, kr, en, volta) {
-  const f = FICHA[l.arte],
+  const f = ficha(l),
     { ml } = FORMATOS[l.formato],
     papel = l.contorno || l.logo,
     cor = l.contorno ? l.logo : l.cores[1],
@@ -866,7 +342,7 @@ export function rotulo(l, w = W, { volta = false } = {}) {
     c = tela(w, h),
     g = c.getContext("2d"),
     e = w / W;
-  ARTE[l.arte](g, w, h, l.cores);
+  pinta(g, w, h, l, l.cores);
   g.setTransform(e, 0, 0, e, 0, 0);
   g.lineJoin = "round";
   const kr = new Path2D(KR),
@@ -946,9 +422,21 @@ export function rotulo(l, w = W, { volta = false } = {}) {
   }
   return c;
 }
-export function cenario(l, w = 1600) {
+/** A arte sem letras, com as cores da lata ou outras. */
+export function desenho(l, w = 1600, cores = l.cores) {
   const h = Math.round((w * H) / W),
     c = tela(w, h);
-  ARTE[l.arte](c.getContext("2d"), w, h, l.fundo);
+  pinta(c.getContext("2d"), w, h, l, cores);
+  return c;
+}
+/** A mesma arte em tons próximos, para trás da lata. */
+export const cenario = (l, w) => desenho(l, w, l.fundo);
+/** Uma fruta sozinha, com fundo transparente. */
+export function retratoFruta(nome, cor, folha, w = 128) {
+  const c = tela(w, w),
+    g = c.getContext("2d");
+  g.scale(w / 430, w / 430);
+  g.translate(212, 218);
+  FRUTA[nome](g, { cor, folha, traco: "#161717", luz: "#ffffff" });
   return c;
 }

@@ -5,7 +5,7 @@ import { CircleUserRound, CupSoda, Library, Plus, ScanSearch } from "lucide-reac
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { carregaTabelas, guardaCopia, juntaLatas, leCopia, type Lata, type Tabelas } from "@/lib/catalogo";
+import { carregaTabelas, guardaCopia, juntaLatas, leCopia, type Desenho, type Lata, type Tabelas } from "@/lib/catalogo";
 import { copiaSeMudou } from "@/lib/copias";
 import { configurado, supabase } from "@/lib/supabase";
 import { Entrar } from "./entrar";
@@ -20,6 +20,8 @@ type Contexto = {
   /** Falso quando se está a ver a cópia guardada no aparelho. */
   atualizado: boolean;
   recarrega: () => Promise<void>;
+  /** Mostra já o que mudou num desenho. Não grava. */
+  mudaDesenho: (id: number, campos: Partial<Desenho>) => void;
   /** Fica aqui para a pesquisa não se perder ao abrir uma lata e voltar. */
   pedido: Pedido;
   mudaPedido: (p: Pedido) => void;
@@ -72,10 +74,11 @@ export default function Painel({ children }: { children: ReactNode }) {
 
 function Catalogo({ dono, email, children }: { dono: string; email: string; children: ReactNode }) {
   // O estúdio e o guião aproveitam o ecrã do computador
-  const largo = /^\/admin\/(estudio|guia)/.test(usePathname());
+  const largo = /^\/admin\/(estudio|guia)/.exec(usePathname())?.[1];
   const [tabelas, setTabelas] = useState(() => leCopia(dono));
   const [atualizado, setAtualizado] = useState(false);
   const [problema, setProblema] = useState<"acesso" | "ligacao" | null>(null);
+  const [falhas, setFalhas] = useState(0);
   const [pedido, mudaPedido] = useState<Pedido>({ texto: "", codigo: "" });
 
   const recarrega = useCallback(async () => {
@@ -92,10 +95,17 @@ function Catalogo({ dono, email, children }: { dono: string; email: string; chil
     } catch {
       setAtualizado(false);
       setProblema("ligacao");
+      setFalhas((n) => n + 1);
     } finally {
       clearTimeout(demora);
     }
   }, [dono]);
+
+  const mudaDesenho = useCallback(
+    (id: number, campos: Partial<Desenho>) =>
+      setTabelas((t) => t && { ...t, desenhos: t.desenhos.map((d) => (d.id === id ? { ...d, ...campos } : d)) }),
+    [],
+  );
 
   useEffect(() => {
     // Ao voltar à app, apanha o que tenha sido mudado noutro aparelho.
@@ -111,6 +121,13 @@ function Catalogo({ dono, email, children }: { dono: string; email: string; chil
     };
   }, [recarrega]);
 
+  // Com pouca rede, o browser nem sempre avisa quando ela volta
+  useEffect(() => {
+    if (!falhas) return;
+    const espera = setTimeout(recarrega, 10_000);
+    return () => clearTimeout(espera);
+  }, [falhas, recarrega]);
+
   // Cópia de segurança, uns segundos depois da última mudança. Se falhar, tenta na próxima.
   useEffect(() => {
     if (!tabelas || !atualizado) return;
@@ -120,8 +137,8 @@ function Catalogo({ dono, email, children }: { dono: string; email: string; chil
 
   const latas = useMemo(() => (tabelas ? juntaLatas(tabelas) : []), [tabelas]);
   const valor = useMemo(
-    () => (tabelas ? { dono, email, tabelas, latas, atualizado, recarrega, pedido, mudaPedido } : null),
-    [dono, email, tabelas, latas, atualizado, recarrega, pedido],
+    () => (tabelas ? { dono, email, tabelas, latas, atualizado, recarrega, mudaDesenho, pedido, mudaPedido } : null),
+    [dono, email, tabelas, latas, atualizado, recarrega, mudaDesenho, pedido],
   );
 
   if (problema === "acesso") {
@@ -149,7 +166,7 @@ function Catalogo({ dono, email, children }: { dono: string; email: string; chil
   }
   return (
     <PainelContexto value={valor}>
-      <div className={`mx-auto px-4 pt-5 pb-32 ${largo ? "max-w-6xl" : "max-w-2xl"}`}>
+      <div className={`mx-auto px-4 pt-5 pb-32 ${largo === "estudio" ? "max-w-7xl" : largo ? "max-w-6xl" : "max-w-2xl"}`}>
         {problema && (
           <p role="status" className="mb-4 rounded-lg bg-aluminio px-3 py-2 text-[15px] font-semibold">
             Sem ligação ou com pouca rede. Estás a ver a última versão guardada neste aparelho.
@@ -173,10 +190,12 @@ const PAGINAS = [
 function Navegacao() {
   const caminho = usePathname();
   const atual = caminho.replace(/\/ver$/, "");
+  // No telemóvel, o editor do estúdio põe aqui os seus separadores
+  const cedeLugar = caminho === "/admin/estudio/ver" ? "max-lg:hidden" : "";
   return (
     <nav
       aria-label="Painel"
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-tinta/20 bg-papel pb-[env(safe-area-inset-bottom)]"
+      className={`fixed inset-x-0 bottom-0 z-10 border-t border-tinta/20 bg-papel pb-[env(safe-area-inset-bottom)] ${cedeLugar}`}
     >
       <ul className="mx-auto grid max-w-2xl grid-cols-5">
         {PAGINAS.map(({ href, nome, Icone }) => (

@@ -1,7 +1,7 @@
 // Uma lata só, para ver de todos os lados no estúdio do painel.
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { FORMATOS } from "./medidas";
+import { FORMATOS, PROPORCAO } from "./medidas";
 import { abreWebGL, estudio, oficina } from "./modelo";
 import { rotulo, cenario } from "./rotulos";
 
@@ -75,14 +75,27 @@ export function cria(tela, avaria, { fixa = false } = {}) {
       d = v.length();
     return { az: Math.atan2(v.x, v.z), el: Math.asin(v.y / d), d, y: olha.target.y };
   };
-  const mede = () => {
-    const w = tela.clientWidth,
-      h = tela.clientHeight;
-    if (!w || !h) return;
-    render.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const tamanho = (w, h, densidade = Math.min(devicePixelRatio, 2)) => {
+    render.setPixelRatio(densidade);
     render.setSize(w, h, false);
     cam.aspect = w / h;
     cam.updateProjectionMatrix();
+    // O cenário enche o ecrã sem esticar
+    const c = cena.background;
+    if (c?.isTexture) {
+      const k = cam.aspect / PROPORCAO;
+      c.repeat.set(Math.min(1, k), Math.min(1, 1 / k));
+      c.offset.set((1 - c.repeat.x) / 2, (1 - c.repeat.y) / 2);
+    }
+  };
+  const mede = () => {
+    if (tela.clientWidth && tela.clientHeight) tamanho(tela.clientWidth, tela.clientHeight);
+  };
+  const poeFundo = (n, l) => {
+    cena.background?.dispose?.();
+    cena.background = n === "cenario" ? pecas.textura(cenario(l, 1024)) : new THREE.Color(FUNDOS[n]);
+    sombra.visible = n !== "cenario";
+    mede();
   };
   const vigia = new ResizeObserver(mede);
   mede();
@@ -117,7 +130,7 @@ export function cria(tela, avaria, { fixa = false } = {}) {
 
   const muda = (l) => {
     const { m } = lata.userData,
-      arte = JSON.stringify([l.arte, l.nome, l.sabor, l.texto, l.cores, l.logo, l.contorno, l.formato]);
+      arte = JSON.stringify([l.arte, l.fruta, l.variacao, l.nome, l.sabor, l.texto, l.cores, l.logo, l.contorno, l.formato]);
     pecas.veste(lata, l);
     m.metalness = l.metal;
     if (arte !== ultimo) {
@@ -128,10 +141,7 @@ export function cria(tela, avaria, { fixa = false } = {}) {
     f = FORMATOS[l.formato];
     sombra.position.y = -f.A / 2 - 0.01;
     sombra.scale.setScalar(f.R * 4.2);
-    if (fundo === "cenario") {
-      cena.background?.dispose?.();
-      cena.background = pecas.textura(cenario(l, 1024));
-    }
+    if (fundo === "cenario") poeFundo(fundo, l);
   };
   return {
     muda,
@@ -149,15 +159,36 @@ export function cria(tela, avaria, { fixa = false } = {}) {
     },
     fundo(n, l) {
       fundo = n;
-      cena.background?.dispose?.();
-      cena.background = n === "cenario" ? pecas.textura(cenario(l, 1024)) : new THREE.Color(FUNDOS[n]);
-      sombra.visible = n !== "cenario";
+      poeFundo(n, l);
     },
-    /** Fotografia da lata, sem fundo, no tamanho do canvas. */
-    retrato(l, n = "tres") {
+    /** Roda sozinha, como num expositor. */
+    roda(sim) {
+      olha.autoRotate = sim;
+      olha.autoRotateSpeed = 2.4;
+    },
+    /** O que se vê agora, em grande. Sem o símbolo Volta, porque uma imagem pode sair do estúdio. */
+    imagem(l, w = 1600, h = 2000) {
+      const { m } = lata.userData,
+        { map } = m,
+        limpa = pecas.textura(rotulo(l));
+      m.map = m.userData.uB.value = limpa;
+      tamanho(w, h, 1);
+      render.render(cena, cam);
+      const foto = new Promise((pronta) => tela.toBlob(pronta, "image/png"));
+      m.map = m.userData.uB.value = map;
+      limpa.dispose();
+      mede();
+      render.render(cena, cam);
+      return foto;
+    },
+    /** Fotografia sem fundo. prateleira: de frente, todas à mesma escala e assentes na mesma linha. */
+    retrato(l, { w = 150, h = 200, prateleira = false } = {}) {
       muda(l);
-      vista = n;
-      poe(destino(n));
+      tamanho(w, h);
+      const v = destino(prateleira ? "frente" : "tres");
+      if (prateleira) Object.assign(v, { el: 0.03, d: 45.6, y: (FORMATOS.lata500.A - f.A) / 2 });
+      poe(v);
+      sombra.visible = !prateleira;
       cena.background = null;
       render.setClearColor(0, 0);
       render.render(cena, cam);

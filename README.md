@@ -7,9 +7,9 @@
 
 Catálogo e gestor de uma coleção de cerca de 150 latas de bebidas energéticas: uma galeria pública para as ver e um painel privado para as gerir a partir do telemóvel.
 
-**Estado:** em desenvolvimento. A página inicial, a identidade visual, a base de dados e o painel privado estão feitos. A galeria ainda não.
+**Estado:** em desenvolvimento. A página inicial, a coleção pública e o painel privado estão feitos. A coleção ainda está a ser registada.
 
-**Ver:** [krenergy.pt](https://krenergy.pt)
+**Ver:** [krenergy.pt](https://krenergy.pt) e [krenergy.pt/colecao](https://krenergy.pt/colecao)
 
 ## O problema
 
@@ -39,7 +39,11 @@ Ficheiros e regras de uso em [brand](brand/README.md). As ideias que ficaram pel
 
 A página inicial mostra uma lata em 3D que roda com o scroll e troca de rótulo a cada volta. Os rótulos, o cenário e a lata, até ao rebite da anilha, são desenhados no browser, sem imagens nem modelos descarregados. Cada lata define também as cores do site.
 
-No painel há um estúdio onde se muda o formato, a tampa, as cores e o nome, e se vê a lata de oito ângulos. O site só mostra os desenhos que forem publicados aí. Está tudo em `src/components/latas`.
+No painel há um estúdio para desenhar latas novas: 17 desenhos de base, 19 frutas, paletas prontas e um botão que baralha tudo. Vê-se a lata de oito ângulos e o rótulo aberto, anula-se qualquer mudança e guardam-se versões. O site só mostra os desenhos que forem publicados aí. Está tudo em `src/components/latas`.
+
+## A prateleira está à escala
+
+Na [coleção](https://krenergy.pt/colecao), uma lata de 250 ml fica mais baixa do que uma de 500, como numa prateleira a sério. A altura não está escrita em lado nenhum: sai do volume e das proporções da foto recortada, porque só há uma altura que dá as duas coisas. O fundo branco das fotos é tirado no próprio aparelho, ao juntá-las à coleção.
 
 ## Correr localmente
 

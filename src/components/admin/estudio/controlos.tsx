@@ -1,7 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
-import { useId, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { CORES_METAL } from "@/components/latas/medidas";
 
 const OPCAO =
@@ -92,12 +91,82 @@ export const Cor = ({ rotulo, valor, muda }: CorProps) => (
   </label>
 );
 
-export const Grupo = ({ titulo, aberto = false, children }: { titulo: string; aberto?: boolean; children: ReactNode }) => (
-  <details open={aberto} className="group border-b border-tinta/15">
-    <summary className="flex min-h-16 cursor-pointer items-center justify-between font-titulo text-[20px] font-bold [font-stretch:110%]">
-      {titulo}
-      <ChevronDown aria-hidden size={24} className="group-open:rotate-180" />
-    </summary>
-    <div className="grid gap-6 pt-1 pb-7">{children}</div>
-  </details>
+/** O primeiro de cada separador dispensa título: já o diz o próprio separador. */
+export const Grupo = ({ titulo, children }: { titulo?: string; children: ReactNode }) => (
+  <section className="grid gap-5 border-t border-tinta/15 pt-5 first:border-0 first:pt-0">
+    {titulo && <h2 className="font-titulo text-[20px] leading-tight font-bold [font-stretch:110%]">{titulo}</h2>}
+    {children}
+  </section>
 );
+
+type AzulejosProps = {
+  rotulo: string;
+  /** Largura mínima de cada um, em pixéis. */
+  largura: number;
+  opcoes: { id: string; nome: string; mostra: ReactNode }[];
+  valor: string | null;
+  muda: (id: string) => void;
+};
+
+/** Escolher por imagem, com o nome por baixo. */
+export function Mostruario({ rotulo, largura, opcoes, valor, muda }: AzulejosProps) {
+  const nome = useId();
+  return (
+    <fieldset>
+      <legend className="sr-only">{rotulo}</legend>
+      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${largura}px, 1fr))` }}>
+        {opcoes.map((o) => (
+          <label
+            key={o.id}
+            className="grid cursor-pointer content-start justify-items-center gap-1.5 rounded-xl p-1.5 text-center text-[15px] leading-tight font-semibold transition-transform active:scale-[0.97] has-checked:bg-tinta has-checked:text-papel has-focus-visible:outline-3 has-focus-visible:outline-tinta motion-reduce:transition-none"
+          >
+            <input type="radio" name={nome} className="sr-only" checked={valor === o.id} onChange={() => muda(o.id)} />
+            {o.mostra}
+            {o.nome}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+let fila: Promise<unknown> = Promise.resolve();
+
+type AmostraProps = {
+  /** Muda quando é preciso voltar a desenhar. */
+  chave: string;
+  faz: () => Promise<HTMLCanvasElement>;
+  /** Parte do desenho a mostrar: [x, y, largura, altura], de 0 a 1. */
+  corte?: [number, number, number, number];
+  w: number;
+  h: number;
+  className?: string;
+};
+
+/** Miniatura desenhada aqui mesmo. Uma de cada vez, para o ecrã não prender. */
+export function Amostra({ chave, faz, corte = [0, 0, 1, 1], w, h, className = "" }: AmostraProps) {
+  const tela = useRef<HTMLCanvasElement>(null);
+  const como = useRef({ faz, corte });
+  useEffect(() => {
+    como.current = { faz, corte };
+  });
+  useEffect(() => {
+    let ativa = true;
+    fila = fila
+      .then(async () => {
+        if (!ativa) return;
+        const {
+          faz,
+          corte: [x, y, l, a],
+        } = como.current;
+        const c = await faz();
+        tela.current?.getContext("2d")?.drawImage(c, x * c.width, y * c.height, l * c.width, a * c.height, 0, 0, w, h);
+        await new Promise((pausa) => setTimeout(pausa));
+      })
+      .catch((e) => console.warn("sem amostra:", e));
+    return () => {
+      ativa = false;
+    };
+  }, [chave, w, h]);
+  return <canvas ref={tela} width={w} height={h} aria-hidden className={className} />;
+}

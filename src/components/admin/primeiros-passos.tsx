@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 const CHAVE = "kr-primeiros-passos";
+// Novos passos só no fim: o que já foi feito está guardado pela posição
 const PASSOS = [
   "Procura “mango” em Na loja",
   "Lê o código de uma lata que tenhas em casa",
@@ -10,6 +11,8 @@ const PASSOS = [
   "Diz em que prateleira está",
   "No Estúdio, roda uma lata até veres a tampa",
   "Marca Gosto, Talvez ou Não em cada desenho",
+  "Baralha uma lata no Estúdio e depois volta à do site",
+  "Abre a tua coleção pública e toca numa lata",
 ];
 
 const ouve = (avisa: () => void) => {

@@ -1,5 +1,5 @@
 import { confere, LATAS, type Lata } from "@/components/latas/latas";
-import type { Desenho } from "./catalogo";
+import type { Desenho, Versao } from "./catalogo";
 import { chama } from "./chama";
 import { supabase } from "./supabase";
 
@@ -9,11 +9,36 @@ export const OPINIOES: Record<Opiniao, string> = { gosto: "Gosto", talvez: "Talv
 /** O desenho em curso. Se algum dia o formato mudar e este não servir, volta ao de origem. */
 export const rascunhoDe = (d: Desenho): Lata => ({ ...(confere(d.rascunho) ?? LATAS[0]), id: `d${d.id}` });
 
+/** A que está no site, se estiver. */
+export function publicadaDe(d: Desenho): Lata | null {
+  const lata = confere(d.publicado);
+  return lata && { ...lata, id: `d${d.id}` };
+}
+
+/** Com que começa um desenho novo. */
+export const EM_BRANCO: Lata = { ...LATAS[0], nome: "Sem nome", sabor: "", texto: "" };
+
+/** O mesmo limite da tabela desenhos. */
+export const MAXIMO_DE_VERSOES = 20;
+
+const GUARDA_AO_ABRIR = 5;
+
+/** Junta às versões uma que ninguém mandou guardar. Nunca apaga uma guardada à mão. */
+export function guardaSozinha(versoes: Versao[], lata: Lata | null, sozinha: NonNullable<Versao["sozinha"]>): Versao[] {
+  if (!lata || igual(lata, EM_BRANCO) || versoes.some((v) => igual(v.lata, lata))) return versoes;
+  const cheias = versoes.length >= MAXIMO_DE_VERSOES;
+  const aMais = sozinha === "abrir" && versoes.filter((v) => v.sozinha === "abrir").length >= GUARDA_AO_ABRIR;
+  const sai = aMais || cheias ? versoes.findLastIndex((v) => (aMais ? v.sozinha === "abrir" : v.sozinha)) : -1;
+  if (cheias && sai < 0) return versoes;
+  return [{ em: new Date().toISOString(), lata, sozinha }, ...versoes.filter((_, i) => i !== sai)];
+}
+
 // A base de dados devolve os campos por outra ordem, por isso comparam-se depois de conferidos.
-const igual = (a: unknown, b: unknown) => JSON.stringify(confere(a)) === JSON.stringify(confere(b));
+export const igual = (a: unknown, b: unknown) =>
+  JSON.stringify({ ...confere(a), id: "" }) === JSON.stringify({ ...confere(b), id: "" });
 export type Situacao = "fora" | "igual" | "mudou";
 export const situacao = (d: Desenho, rascunho: unknown = d.rascunho): Situacao =>
-  !d.publicado ? "fora" : igual({ ...(rascunho as object), id: "" }, { ...(d.publicado as object), id: "" }) ? "igual" : "mudou";
+  !d.publicado ? "fora" : igual(rascunho, d.publicado) ? "igual" : "mudou";
 export const SITUACOES: Record<Situacao, string> = {
   fora: "Só no estúdio",
   igual: "No site",
@@ -22,9 +47,11 @@ export const SITUACOES: Record<Situacao, string> = {
 
 const tabela = () => supabase().from("desenhos");
 
+/** Devolve quando ficou gravado. */
 export async function muda(id: number, campos: Partial<Omit<Desenho, "id">>) {
-  const { error } = await tabela().update(campos).eq("id", id);
+  const { data, error } = await tabela().update(campos).eq("id", id).select("atualizado_em").single();
   if (error) throw error;
+  return data.atualizado_em as string;
 }
 
 export async function cria(lata: Lata, ordem: number, publicado: Lata | null = null) {

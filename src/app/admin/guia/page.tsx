@@ -23,7 +23,9 @@ const CAPITULOS = [
   ["adicionar", "Adicionar uma lata"],
   ["fotos", "Arranjar a foto"],
   ["prateleiras", "Prateleiras e repetidas"],
+  ["publica", "A página da coleção"],
   ["estudio", "Desenhar latas KR"],
+  ["voltar", "Voltar atrás no estúdio"],
   ["seguranca", "Se algo correr mal"],
 ];
 
@@ -79,7 +81,7 @@ export default function Guiao() {
       <header className={e.capa}>
         <Image src={tampa} alt="" className={e.tampa} priority unoptimized />
         <h1>Guião do painel</h1>
-        <p>Seis perguntas que vais ter e onde tocar em cada uma.</p>
+        <p>Oito perguntas que vais ter e onde tocar em cada uma.</p>
       </header>
       <nav aria-label="Capítulos" className={e.indice}>
         {CAPITULOS.map(([id, nome]) => (
@@ -147,6 +149,11 @@ export default function Guiao() {
             </span>
           </li>
           <li>
+            <span>
+              O <strong>tamanho</strong> dá a altura à lata na página pública: uma de 500 ml fica mais alta do que uma de 250.
+            </span>
+          </li>
+          <li>
             <span>Guarda. O número de arquivo é dado sozinho.</span>
           </li>
         </ol>
@@ -176,7 +183,7 @@ export default function Guiao() {
         }
       >
         <p>Abre uma lata sem foto e as sugestões aparecem sozinhas. Toca na que é igual à tua. Só fica guardada a que escolheres.</p>
-        <p>O painel corta o branco à volta, reduz a imagem e guarda de onde ela veio.</p>
+        <p>O painel tira o fundo branco, reduz a imagem e guarda de onde ela veio.</p>
         <p className={e.regra}>Confirma sempre o desenho. A pesquisa às vezes traz a edição errada.</p>
         <LigacaoBotao href="/admin/latas" className="justify-self-start">
           Ver as minhas latas
@@ -191,46 +198,126 @@ export default function Guiao() {
       </Capitulo>
 
       <Capitulo
+        id="publica"
+        titulo="Como é que os outros veem a minha coleção?"
+        exemplo={
+          <dl className="grid gap-4">
+            <div>
+              <dt className="font-semibold">Toda a gente vê</dt>
+              <dd>Marca, nome, edição, sabor, tamanho, ano, fotos, descrição e curiosidades.</dd>
+            </div>
+            <div>
+              <dt className="font-semibold">Só tu vês</dt>
+              <dd>Quantas tens, em que prateleira estão, quanto custaram e as tuas notas.</dd>
+            </div>
+          </dl>
+        }
+      >
+        <p>
+          Está em <strong>krenergy.pt/colecao</strong>, com uma página para cada lata. Podes mandar o endereço de uma lata a um amigo.
+        </p>
+        <ol className={e.passos}>
+          <li>
+            <span>
+              Em <strong>Latas</strong>, toca em <strong>Ver a página pública</strong>. Por aí vês logo a última versão.
+            </span>
+          </li>
+          <li>
+            <span>Quem entra pelo endereço vê as mudanças passado um minuto ou dois.</span>
+          </li>
+          <li>
+            <span>
+              Não queres mostrar uma lata? Abre-a e desliga <strong>Mostrar na coleção pública</strong>.
+            </span>
+          </li>
+        </ol>
+        <LigacaoBotao href="/admin/latas" className="justify-self-start">
+          Ver as minhas latas
+        </LigacaoBotao>
+      </Capitulo>
+
+      <Capitulo
         id="estudio"
         titulo="Quero mudar as latas do site"
         exemplo={
-          <ul className="grid gap-4">
+          <dl>
             {[
-              ["Só no estúdio", "Ninguém vê. Experimenta à vontade."],
-              ["No site, com mudanças por publicar", "O site mostra a versão antiga até publicares."],
-              ["No site", "O que vês no estúdio é o que está no ar."],
+              ["Desenho", "O padrão e a fruta. Baralhar tudo dá-te uma ideia nova a cada toque."],
+              ["Cores", "Paletas prontas, ou cada cor uma a uma."],
+              ["Lata", "Tamanho, tampa, anilha e acabamento."],
+              ["Texto", "Nome, sabor e a frase das costas."],
+              ["Versões", "A tua opinião e as versões que quiseres guardar."],
             ].map(([nome, texto]) => (
-              <li key={nome}>
-                <span className="block font-semibold">{nome}</span>
-                {texto}
-              </li>
+              <div key={nome} className="border-t border-tinta/15 py-3 first:border-0 first:pt-0 last:pb-0">
+                <dt className="font-semibold">{nome}</dt>
+                <dd>{texto}</dd>
+              </div>
             ))}
-          </ul>
+          </dl>
         }
       >
         <ol className={e.passos}>
           <li>
             <span>
-              Em <strong>Estúdio</strong>, abre uma lata. Roda-a com o dedo ou usa os botões: tampa, gola, costas, rótulo aberto.
+              Em <strong>Estúdio</strong>, abre uma lata. Roda-a com o dedo ou escolhe um ponto de vista por baixo dela.
             </span>
           </li>
           <li>
-            <span>Muda o formato, a tampa, a anilha, as cores e o nome. Fica guardado sozinho.</span>
+            <span>Experimenta nos cinco separadores. Fica guardado sozinho, e só tu vês.</span>
           </li>
           <li>
             <span>
-              Diz se gostas e o que mudavas. É por aí que se decide o próximo desenho.
+              Em <strong>Versões</strong>, diz se gostas e o que mudavas. É por aí que se decide o próximo desenho.
             </span>
           </li>
           <li>
             <span>
-              Vê como fica na página inicial. Só depois toca em <strong>Pôr no site</strong>.
+              Vê como fica na página inicial. Só depois toca em <strong>Pôr no site</strong> ou <strong>Publicar mudanças</strong>.
             </span>
           </li>
         </ol>
+        <p className={e.regra}>
+          <strong>Imagem</strong> guarda uma fotografia da lata tal como a estás a ver, para mandares a alguém.
+        </p>
         <LigacaoBotao href="/admin/estudio" className="justify-self-start">
           Abrir o estúdio
         </LigacaoBotao>
+      </Capitulo>
+
+      <Capitulo
+        id="voltar"
+        titulo="Experimentei e não gostei. Como volto atrás?"
+        exemplo={
+          <dl>
+            {[
+              ["Anular", "Desfaz a última mudança, uma de cada vez. No computador, Ctrl+Z."],
+              ["Voltar à do site", "Deita fora tudo o que ainda não publicaste."],
+              ["Versões", "Noutro dia, volta ao que tinhas antes de mexer, ao que já esteve no site ou ao que guardaste."],
+              ["De origem", "A última linha das versões: o desenho de base, sem mudanças nenhumas."],
+            ].map(([nome, texto]) => (
+              <div key={nome} className="border-t border-tinta/15 py-3 first:border-0 first:pt-0 last:pb-0">
+                <dt className="font-semibold">{nome}</dt>
+                <dd>{texto}</dd>
+              </div>
+            ))}
+          </dl>
+        }
+      >
+        <p>
+          O estúdio guarda o que fazes para não perderes nada, mas o site não muda sozinho. Por baixo do nome da lata diz sempre em que ponto estás:
+        </p>
+        <ul className="grid gap-3">
+          {[
+            ["Só no estúdio.", "Mais ninguém a vê."],
+            ["Tem mudanças que só tu vês.", "O site continua com a anterior."],
+            ["No site, tal como a vês aqui.", "Está publicada."],
+          ].map(([nome, texto]) => (
+            <li key={nome}>
+              <strong>{nome}</strong> {texto}
+            </li>
+          ))}
+        </ul>
+        <p className={e.regra}>Quando publicas, a que estava no site fica guardada nas versões. Podes sempre voltar a ela.</p>
       </Capitulo>
 
       <Capitulo

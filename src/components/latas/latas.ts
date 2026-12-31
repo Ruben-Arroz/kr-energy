@@ -2,8 +2,12 @@ import { CORES_METAL, FORMATOS } from "./medidas";
 
 export type Lata = {
   id: string;
-  /** Desenho do rótulo: um dos de rotulos.js. */
+  /** Desenho de base: um dos de artes.js ou de padroes.js. */
   arte: string;
+  /** Uma das de frutas.js, ou "nenhuma". Sem isto, fica a que o desenho traz de origem. */
+  fruta?: string;
+  /** Outra versão do mesmo desenho, com as peças noutros sítios. */
+  variacao?: number;
   nome: string;
   sabor: string;
   texto: string;
@@ -109,9 +113,26 @@ const DESENHOS: Omit<Lata, "arte" | keyof typeof DE_SERIE>[] = [
   },
 ];
 
-/** Os desenhos que vêm com o código. São os que aparecem se ainda não houver nada escolhido no painel. */
+/** As latas que vêm com o código. São as que aparecem se ainda não houver nada escolhido no painel. */
 export const LATAS: Lata[] = DESENHOS.map((l) => ({ ...DE_SERIE, ...l, arte: l.id }));
-export const ARTES = Object.fromEntries(LATAS.map((l) => [l.arte, l]));
+
+export const FRUTA_DA_ARTE: Record<string, string> = { calcada: "ginja", brasa: "malagueta" };
+
+/** Quantas cores leva cada desenho de base. Nos padrões, as duas últimas são da fruta. */
+const QUANTAS_CORES: Record<string, number> = {
+  ...Object.fromEntries(LATAS.map((l) => [l.arte, l.cores.length])),
+  liso: 4,
+  riscas: 6,
+  raios: 6,
+  estilhacos: 6,
+  camuflado: 6,
+  xadrez: 5,
+  meiotom: 5,
+  relevo: 5,
+  escamas: 6,
+  ondas: 7,
+  monograma: 5,
+};
 
 const COR = /^#[0-9a-f]{6}$/i;
 const texto = (v: unknown, maximo: number) => (typeof v === "string" && v.trim().length <= maximo ? v.trim() : null);
@@ -121,22 +142,26 @@ const entre = (v: unknown) => (typeof v === "number" && v >= 0 && v <= 1 ? v : n
 export function confere(v: unknown): Lata | null {
   if (!v || typeof v !== "object") return null;
   const l = v as Record<string, unknown>;
-  const modelo = typeof l.arte === "string" && Object.hasOwn(ARTES, l.arte) ? ARTES[l.arte] : null;
-  if (!modelo) return null;
-  const cores = (c: unknown, tamanho: number): c is string[] =>
-    Array.isArray(c) && c.length === tamanho && c.every((x) => typeof x === "string" && COR.test(x));
+  const { arte } = l;
+  if (typeof arte !== "string" || !Object.hasOwn(QUANTAS_CORES, arte)) return null;
+  const cores = (c: unknown): c is string[] =>
+    Array.isArray(c) && c.length === QUANTAS_CORES[arte] && c.every((x) => typeof x === "string" && COR.test(x));
   const cor = (c: unknown): c is string => typeof c === "string" && COR.test(c);
   const [nome, sabor, frase] = [texto(l.nome, 24), texto(l.sabor, 40), texto(l.texto, 180)];
   const [metal, brilho] = [entre(l.metal), entre(l.brilho)];
   if (!nome || sabor === null || frase === null || metal === null || brilho === null) return null;
-  if (!cores(l.cores, modelo.cores.length) || !cores(l.fundo, modelo.fundo.length)) return null;
+  if (!cores(l.cores) || !cores(l.fundo)) return null;
   if (!cor(l.logo) || !cor(l.tinta) || !cor(l.base) || !(l.contorno === null || cor(l.contorno))) return null;
   if (typeof l.formato !== "string" || !Object.hasOwn(FORMATOS, l.formato)) return null;
   if (typeof l.tampa !== "string" || !Object.hasOwn(CORES_METAL, l.tampa)) return null;
   if (typeof l.anilha !== "string" || !Object.hasOwn(CORES_METAL, l.anilha)) return null;
+  const { fruta, variacao } = l;
   return {
-    id: String(l.id ?? modelo.id).slice(0, 40),
-    arte: modelo.arte,
+    id: String(l.id ?? arte).slice(0, 40),
+    arte,
+    // Só ficam escritas quando mudam alguma coisa, para duas latas iguais darem sempre o mesmo
+    ...(typeof fruta === "string" && /^[a-z]{1,16}$/.test(fruta) && fruta !== FRUTA_DA_ARTE[arte] && { fruta }),
+    ...(Number.isInteger(variacao) && (variacao as number) > 0 && (variacao as number) < 1000 && { variacao: variacao as number }),
     nome,
     sabor,
     texto: frase,
