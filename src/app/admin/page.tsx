@@ -1,12 +1,14 @@
 "use client";
 
-import { Plus, ScanBarcode, X } from "lucide-react";
+import { BookOpen, Plus, ScanBarcode, X } from "lucide-react";
+import Link from "next/link";
 import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { Leitor } from "@/components/admin/leitor";
 import { usePainel } from "@/components/admin/painel";
 import { Botao, CAIXA, LigacaoBotao, LinhaLata, Subtitulo, Titulo } from "@/components/admin/pecas";
 import type { Lata } from "@/lib/catalogo";
-import { eCodigo, porCodigo, procura } from "@/lib/procura";
+import { miniReferencia } from "@/lib/procura-fotos";
+import { eCodigo, edicaoDe, jaTemos, porCodigo, procura, procuraReferencias, referenciaDe, type Referencia } from "@/lib/procura";
 
 const Lista = ({ latas, codigo }: { latas: Lata[]; codigo?: string }) => (
   <ul>
@@ -14,6 +16,29 @@ const Lista = ({ latas, codigo }: { latas: Lata[]; codigo?: string }) => (
       <LinhaLata key={l.id} lata={l} resposta codigo={codigo} />
     ))}
   </ul>
+);
+
+/** Uma lata à venda cá que ainda não está na coleção: adiciona-se com um toque. */
+const NaoRegistada = ({ r }: { r: Referencia }) => (
+  <li>
+    <Link
+      href={`/admin/latas/nova?${new URLSearchParams({ marca: r.marca, nome: r.nome, edicao: edicaoDe(r), codigo: r.codigo })}`}
+      className="flex min-h-22 items-center gap-3.5 border-b border-tinta/15 py-2"
+    >
+      <span className="grid h-18 w-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-white">
+        {/* eslint-disable-next-line @next/next/no-img-element -- miniatura da loja, já reduzida */}
+        <img src={miniReferencia(r.foto)} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-full object-cover" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] text-tinta/70">{r.marca}</span>
+        <span className="block text-[18px] leading-tight font-semibold text-pretty">{r.nome}</span>
+        {r.ml && <span className="block text-[15px] text-tinta/70">{r.ml} ml</span>}
+      </span>
+      <span className="flex shrink-0 items-center gap-1 rounded-lg border-2 border-tinta/25 px-3 py-2 font-bold">
+        <Plus aria-hidden size={18} /> Juntar
+      </span>
+    </Link>
+  </li>
 );
 
 export default function NaLoja() {
@@ -27,6 +52,8 @@ export default function NaLoja() {
   const codigo = pedido.codigo || escrito;
   const comCodigo = codigo ? porCodigo(latas, codigo) : [];
   const nome = escrito ? "" : texto;
+  const conhecida = codigo && !comCodigo.length ? referenciaDe(codigo) : undefined;
+  const aVenda = nome ? procuraReferencias(nome).filter((r) => !jaTemos(latas, r)) : [];
   // Um código novo por associar segue para a lata que ele abrir a seguir.
   const porAssociar = codigo && !comCodigo.length ? codigo : undefined;
   const nova = `/admin/latas/nova?${new URLSearchParams({ ...(nome && { nome }), ...(codigo && { codigo }) })}`;
@@ -79,7 +106,9 @@ export default function NaLoja() {
               <p className="text-tinta/75">
                 {comCodigo.length
                   ? "Desenhos diferentes podem ter o mesmo código. Compara com a foto."
-                  : "Pode já lá estar sem código. Procura também pelo nome."}
+                  : conhecida
+                    ? "Mas sei qual é. Se já a tens, foi registada sem código: procura pelo nome."
+                    : "Pode já lá estar sem código. Procura também pelo nome."}
               </p>
             </div>
             {pedido.codigo && (
@@ -94,6 +123,11 @@ export default function NaLoja() {
           </div>
           <p className="tabular-nums">{codigo}</p>
           <Lista latas={comCodigo} />
+          {conhecida && (
+            <ul>
+              <NaoRegistada r={conhecida} />
+            </ul>
+          )}
         </section>
       )}
 
@@ -112,6 +146,17 @@ export default function NaLoja() {
         </section>
       )}
 
+      {aVenda.length > 0 && (
+        <section className="grid gap-2">
+          <Subtitulo>À venda em Portugal e fora da tua coleção</Subtitulo>
+          <ul>
+            {aVenda.map((r) => (
+              <NaoRegistada key={r.codigo} r={r} />
+            ))}
+          </ul>
+        </section>
+      )}
+
       {(nome || codigo) && (
         <LigacaoBotao href={nova} estilo="leve">
           <Plus aria-hidden size={22} /> Adicionar como lata nova
@@ -120,6 +165,9 @@ export default function NaLoja() {
 
       {!nome && !codigo && (
         <p className="text-tinta/75">
+          <Link href="/admin/guia" className="mb-2 flex min-h-11 items-center gap-2 font-semibold text-tinta underline underline-offset-4">
+            <BookOpen aria-hidden size={20} /> Como usar o painel
+          </Link>
           {latas.length
             ? `${latas.length} ${latas.length === 1 ? "lata diferente registada" : "latas diferentes registadas"}.`
             : "Ainda não registaste nenhuma lata. Começa em Adicionar."}

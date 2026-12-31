@@ -1,7 +1,7 @@
 "use client";
 
 import type { Session } from "@supabase/supabase-js";
-import { CircleUserRound, Library, Plus, ScanSearch } from "lucide-react";
+import { CircleUserRound, CupSoda, Library, Plus, ScanSearch } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -71,6 +71,8 @@ export default function Painel({ children }: { children: ReactNode }) {
 }
 
 function Catalogo({ dono, email, children }: { dono: string; email: string; children: ReactNode }) {
+  // O estúdio e o guião aproveitam o ecrã do computador
+  const largo = /^\/admin\/(estudio|guia)/.test(usePathname());
   const [tabelas, setTabelas] = useState(() => leCopia(dono));
   const [atualizado, setAtualizado] = useState(false);
   const [problema, setProblema] = useState<"acesso" | "ligacao" | null>(null);
@@ -147,7 +149,7 @@ function Catalogo({ dono, email, children }: { dono: string; email: string; chil
   }
   return (
     <PainelContexto value={valor}>
-      <div className="mx-auto max-w-2xl px-4 pt-5 pb-32">
+      <div className={`mx-auto px-4 pt-5 pb-32 ${largo ? "max-w-6xl" : "max-w-2xl"}`}>
         {problema && (
           <p role="status" className="mb-4 rounded-lg bg-aluminio px-3 py-2 text-[15px] font-semibold">
             Sem ligação ou com pouca rede. Estás a ver a última versão guardada neste aparelho.
@@ -164,18 +166,19 @@ const PAGINAS = [
   { href: "/admin", nome: "Na loja", Icone: ScanSearch },
   { href: "/admin/latas", nome: "Latas", Icone: Library },
   { href: "/admin/latas/nova", nome: "Adicionar", Icone: Plus },
+  { href: "/admin/estudio", nome: "Estúdio", Icone: CupSoda },
   { href: "/admin/conta", nome: "Conta", Icone: CircleUserRound },
 ];
 
 function Navegacao() {
   const caminho = usePathname();
-  const atual = caminho.startsWith("/admin/latas/ver") ? "/admin/latas" : caminho;
+  const atual = caminho.replace(/\/ver$/, "");
   return (
     <nav
       aria-label="Painel"
       className="fixed inset-x-0 bottom-0 z-10 border-t border-tinta/20 bg-papel pb-[env(safe-area-inset-bottom)]"
     >
-      <ul className="mx-auto grid max-w-2xl grid-cols-4">
+      <ul className="mx-auto grid max-w-2xl grid-cols-5">
         {PAGINAS.map(({ href, nome, Icone }) => (
           <li key={href}>
             <Link

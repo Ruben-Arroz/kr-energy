@@ -4,6 +4,9 @@ const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const google = "https://accounts.google.com/gsi/";
 const comida = ["search", "world", "images"].map((s) => `https://${s}.openfoodfacts.org`);
 
+// Miniaturas das fotos de src/lib/referencias.json
+const loja = "https://www.auchan.pt/dw/image/";
+
 const politica = (regras: Record<string, string>) =>
   Object.entries({
     "default-src": "'self'",
@@ -27,7 +30,7 @@ const PAINEL = politica({
   "style-src": `'self' 'unsafe-inline' ${google}style`,
   "frame-src": google,
   "connect-src": ["'self'", supabase, google, ...comida].join(" "),
-  "img-src": ["'self' blob: data:", supabase, comida[2]].join(" "),
+  "img-src": ["'self' blob: data:", supabase, comida[2], loja].join(" "),
   "media-src": "'self' blob:",
 });
 

@@ -11,7 +11,7 @@ Todos os ficheiros, exceto esta folha, são gerados por `scripts/logo.mjs`. Para
 | `simbolo` | Tamanhos grandes: lata, cartaz, abertura do site | 100 px ou 25 mm |
 | `vertical` | O mesmo, quando é preciso ler ENERGY | 200 px ou 40 mm |
 | `horizontal` | Cabeçalhos, documentos, assinaturas | 24 px ou 6 mm |
-| `icone` | Ícones, fotos de perfil, tudo o que for pequeno | 24 px ou 6 mm |
+| `icone` | Cabeçalho do site, ícones, fotos de perfil, tudo o que for pequeno | 24 px ou 6 mm |
 
 - `svg/`: ecrã e edição (Illustrator, Figma, Inkscape). Um único caminho por ficheiro.
 - `pdf/`: gráfica. Vetorial, a uma tinta (preto CMYK).

@@ -7,6 +7,8 @@ const entrada = {
   fetch: site.fetch,
   async scheduled(_evento, env, ctx) {
     const r = await site.fetch(new Request("https://krenergy.pt/api/pulso"), env, ctx);
+    // Fica registado, para se ver no painel se a tarefa anda mesmo a correr
+    await env.COPIAS?.put("pulso", "", { metadata: { em: new Date().toISOString(), ok: r.ok } });
     if (!r.ok) throw new Error(`pulso falhou: ${r.status}`);
   },
 };

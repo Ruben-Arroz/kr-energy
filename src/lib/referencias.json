@@ -1,0 +1,341 @@
+{
+ "em": "2026-12-31",
+ "latas": [
+  {
+   "marca": "Burn",
+   "nome": "Burn Original",
+   "ml": 500,
+   "codigo": "5061013966931",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw8caee660/images/hi-res/004014697.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-burn-0.5l-%28sdr%29/4014697.html"
+  },
+  {
+   "marca": "Burn",
+   "nome": "Burn Original",
+   "ml": 250,
+   "codigo": "5061013968645",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw42545109/images/hi-res/004021311.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-burn-lata-0.25l-%28sdr%29/4021311.html"
+  },
+  {
+   "marca": "Celsius",
+   "nome": "Framboesa Pêssego",
+   "ml": 355,
+   "codigo": "6430056289779",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dwd5bf8194/images/hi-res/004056740.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-celsius-framboesa-pessego-0.355l-%28sdr%29/4056740.html"
+  },
+  {
+   "marca": "Celsius",
+   "nome": "Kiwi Goiaba",
+   "ml": 355,
+   "codigo": "6430056289960",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw3388884b/images/hi-res/004056752.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-celsius-kiwi-goiaba-0.355l-%28sdr%29/4056752.html"
+  },
+  {
+   "marca": "Celsius",
+   "nome": "Manga Limão",
+   "ml": 355,
+   "codigo": "6430056289892",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw9fb0892f/images/hi-res/004056743.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-celsius-manga-limao-0.355l-%28sdr%29/4056743.html"
+  },
+  {
+   "marca": "Celsius",
+   "nome": "Morango Melancia",
+   "ml": 355,
+   "codigo": "6430056289953",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw216a86a1/images/hi-res/004056738.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-celsius-morango-melancia-0.355l-%28sdr%29/4056738.html"
+  },
+  {
+   "marca": "Monster",
+   "nome": "Absolutely Zero",
+   "ml": 500,
+   "codigo": "5056784920855",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw25ccf1e8/images/hi-res/004014709.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-monster-absolute-y-zero-0.5l-%28sdr%29/4014709.html"
+  },
+  {
+   "marca": "Monster",
+   "nome": "Bad Apple",
+   "ml": 500,
+   "codigo": "5056784917923",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dwc30dbb84/images/hi-res/004014704.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-monster-bad-apple-0.5l-%28sdr%29/4014704.html"
+  },
+  {
+   "marca": "Monster",
+   "nome": "Full Throttle Zero Sugar",
+   "ml": 500,
+   "codigo": "5056784917985",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dwdbaf1ec9/images/hi-res/004014711.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-monster-full-throttle-zero-0.5l-%28sdr%29/4014711.html"
+  },
+  {
+   "marca": "Monster",
+   "nome": "Lando Norris Zero Sugar",
+   "ml": 500,
+   "codigo": "5056784917169",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw8d779070/images/hi-res/004014710.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-monster-lando-norris-zero-0.5l-%28sdr%29/4014710.html"
+  },
+  {
+   "marca": "Monster",
+   "nome": "Mango Loco",
+   "ml": 500,
+   "codigo": "5056784916568",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw2c4ace26/images/hi-res/004014694.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-monster-mango-loco-0.5l-%28sdr%29/4014694.html"
+  },
+  {
+   "marca": "Monster",
+   "nome": "Monarch",
+   "ml": 500,
+   "codigo": "5056784918166",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw4d177744/images/hi-res/004021314.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-monster-monarch-0.50l-%28sdr%29/4021314.html"
+  },
+  {
+   "marca": "Monster",
+   "nome": "Monster Energy",
+   "ml": 500,
+   "codigo": "5056784916599",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw98bef57f/images/hi-res/004014693.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-monster-energy-green-0.5l-%28sdr%29/4014693.html"
+  },
+  {
+   "marca": "Monster",
+   "nome": "Monster Energy Zero Sugar",
+   "ml": 500,
+   "codigo": "5056784917138",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw89a889fc/images/hi-res/004014708.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-monster-zero-0.5l-%28sdr%29/4014708.html"
+  },
+  {
+   "marca": "Monster",
+   "nome": "Rehab",
+   "ml": 500,
+   "codigo": "5056784918340",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw9807a7e0/images/hi-res/004014696.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-monster-energy-rehab-0.5l-%28sdr%29/4014696.html"
+  },
+  {
+   "marca": "Monster",
+   "nome": "Rio Punch",
+   "ml": 500,
+   "codigo": "5056784918135",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw6f5d0c94/images/hi-res/004014699.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-monster-rio-punch-0.5l-%28sdr%29/4014699.html"
+  },
+  {
+   "marca": "Monster",
+   "nome": "Ultra Fiesta Mango",
+   "ml": 500,
+   "codigo": "5056784917862",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dwbbf1a7f1/images/hi-res/004014698.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-monster-ultra-fiesta-0.5l-%28sdr%29/4014698.html"
+  },
+  {
+   "marca": "Monster",
+   "nome": "Ultra Gold",
+   "ml": 500,
+   "codigo": "5056784918074",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dwc8b937b5/images/hi-res/004014712.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-monster-ultra-gold-zero-0.5l-%28sdr%29/4014712.html"
+  },
+  {
+   "marca": "Monster",
+   "nome": "Ultra Paradise",
+   "ml": 500,
+   "codigo": "5056784918043",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw572d1ff6/images/hi-res/004014700.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-monster-ultra-paradise-0.5l-%28sdr%29/4014700.html"
+  },
+  {
+   "marca": "Monster",
+   "nome": "Ultra Peachy Keen",
+   "ml": 500,
+   "codigo": "5056784918012",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw28c484de/images/hi-res/004014701.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-monster-ultra-peachy-0.5l-%28sdr%29/4014701.html"
+  },
+  {
+   "marca": "Monster",
+   "nome": "Ultra Ruby Red",
+   "ml": 500,
+   "codigo": "5056784910788",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dwbb0964da/images/hi-res/004042584.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-monster-ultra-ruby-red-0.5l-%28sdr%29/4042584.html"
+  },
+  {
+   "marca": "Monster",
+   "nome": "Ultra Strawberry Dreams",
+   "ml": 500,
+   "codigo": "5056784917954",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw1c4329ec/images/hi-res/004037425.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-monster-ultra-strawberry-dreams-0.5l%28sdr%29/4037425.html"
+  },
+  {
+   "marca": "Monster",
+   "nome": "Ultra White",
+   "ml": 500,
+   "codigo": "5056784916629",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw277a7cc2/images/hi-res/004022537.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-monster-ultra-white-zero-0.50l-%28sdr%29/4022537.html"
+  },
+  {
+   "marca": "Monster",
+   "nome": "Viking Berry",
+   "ml": 500,
+   "codigo": "5056784911495",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw450aeb62/images/hi-res/004042581.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-monster-viking-berry-0.5l-%28sdr%29/4042581.html"
+  },
+  {
+   "marca": "Nocco",
+   "nome": "BCAA Mango",
+   "ml": 330,
+   "codigo": "7340222802918",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw8eee574a/images/hi-res/004047842.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-nocco-bcaa-mango-0.33l-%28sdr%29/4047842.html"
+  },
+  {
+   "marca": "Nocco",
+   "nome": "BCAA Miami Strawberry",
+   "ml": 330,
+   "codigo": "7340222802925",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dwe995dd07/images/hi-res/004047799.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-nocco-bcaa-miami-strawberrry-0.33l%28sdr%29/4047799.html"
+  },
+  {
+   "marca": "Nocco",
+   "nome": "BCAA+ Maçã",
+   "ml": 330,
+   "codigo": "7340222802642",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw99763452/images/hi-res/004047975.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-nocco-bcaa-maca-0.33l-%28sdr%29/4047975.html"
+  },
+  {
+   "marca": "Nocco",
+   "nome": "Eletrolitos Blood Orange",
+   "ml": 355,
+   "codigo": "7340131607482",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dwa60c0682/images/hi-res/004048179.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebidas-energetica-nocco-eletrolitos-blood-orange-0.355l%28sdr%29/4048179.html"
+  },
+  {
+   "marca": "Nocco",
+   "nome": "Eletrolitos Limão",
+   "ml": 355,
+   "codigo": "7340131607475",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw3fc30e55/images/hi-res/004048054.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-nocco-eletrolitos-limao-0.355l-%28sdr%29/4048054.html"
+  },
+  {
+   "marca": "Nocco",
+   "nome": "Focus Grand Sour",
+   "ml": 330,
+   "codigo": "7340222802895",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dwd0c62c1c/images/hi-res/004047865.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebidas-energetica-nocco-focus-grand-sour-0.33l-%28sdr%29/4047865.html"
+  },
+  {
+   "marca": "Nocco",
+   "nome": "Ramonade",
+   "ml": 330,
+   "codigo": "7340222802901",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dwe8a012bb/images/hi-res/004047926.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebidas-energetica-nocco-ramonade-0.33l-%28sdr%29/4047926.html"
+  },
+  {
+   "marca": "Red Bull",
+   "nome": "Açaí Edition",
+   "ml": 250,
+   "codigo": "9002490289362",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw73f1f5f9/images/hi-res/004009984.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-red-bull-acai-0.25l-%28sdr%29/4009984.html"
+  },
+  {
+   "marca": "Red Bull",
+   "nome": "Cherry Edition",
+   "ml": 250,
+   "codigo": "9002490292393",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw6141d8ae/images/hi-res/004009628.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-red-bull-cherry-sakura-0.25l-%28sdr%29/4009628.html"
+  },
+  {
+   "marca": "Red Bull",
+   "nome": "Red Bull Original",
+   "ml": 250,
+   "codigo": "9002490289645",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dwdf2df2fa/images/hi-res/004009937.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-red-bull-original-lata-0.25l-%28sdr%29/4009937.html"
+  },
+  {
+   "marca": "Red Bull",
+   "nome": "Red Bull Original",
+   "ml": 473,
+   "codigo": "9002490289355",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw3c8fa5f2/images/hi-res/004009955.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-red-bull-original-lata-0.473l-%28sdr%29/4009955.html"
+  },
+  {
+   "marca": "Red Bull",
+   "nome": "Red Bull Original",
+   "ml": 355,
+   "codigo": "9002490288808",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw0de1648d/images/hi-res/004009948.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-red-bull-original-0.355l-%28sdr%29/4009948.html"
+  },
+  {
+   "marca": "Red Bull",
+   "nome": "Red Edition",
+   "ml": 250,
+   "codigo": "9002490289560",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dwfa7bc993/images/hi-res/004009978.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-red-bull-red-0.25l-%28sdr%29/4009978.html"
+  },
+  {
+   "marca": "Red Bull",
+   "nome": "Sugarfree",
+   "ml": 250,
+   "codigo": "9002490288822",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw350f8cba/images/hi-res/004009966.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-red-bull-sugarfree-0.25l-%28sdr%29/4009966.html"
+  },
+  {
+   "marca": "Red Bull",
+   "nome": "Summer Edition",
+   "ml": 250,
+   "codigo": "9002490293659",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw48af0b26/images/hi-res/004046273.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-red-bull-summer-0.25l-%28sdr%29/4046273.html"
+  },
+  {
+   "marca": "Red Bull",
+   "nome": "Winter Edition",
+   "ml": 250,
+   "codigo": "9002490302290",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw03336a31/images/hi-res/004073419.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-red-bull-winter-0.25l-%28sdr%29/4073419.html"
+  },
+  {
+   "marca": "Red Bull",
+   "nome": "Yellow Edition",
+   "ml": 250,
+   "codigo": "9002490289034",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dwa8b1a84c/images/hi-res/004010001.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-red-bull-tropical-0.25l-%28sdr%29/4010001.html"
+  },
+  {
+   "marca": "Red Bull",
+   "nome": "Zero",
+   "ml": 250,
+   "codigo": "9002490288815",
+   "foto": "https://www.auchan.pt/on/demandware.static/-/Sites-auchan-pt-master-catalog/default/dw2c2413c1/images/hi-res/004009974.jpg",
+   "pagina": "https://www.auchan.pt/pt/bebidas-e-garrafeira/energeticas/bebida-energetica-red-bull-zero-0.25l-%28sdr%29/4009974.html"
+  }
+ ]
+}

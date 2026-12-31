@@ -40,15 +40,24 @@ erDiagram
 - A pesquisa separa o que bate certo do que é só parecido, para uma gralha não parecer um "não tens".
 - O leitor de códigos de barras usa o do browser quando existe. Nos outros descarrega um, servido pelo próprio site.
 - As fotos são reduzidas no aparelho antes do envio, em duas versões: ficha e lista.
-- Uma lata sem foto procura logo sugestões no Open Food Facts. Só fica gravada a que a pessoa escolher, com o endereço de onde veio.
+- Uma lata sem foto procura logo sugestões: primeiro na lista de latas à venda em Portugal (`src/lib/referencias.json`), depois no Open Food Facts. Também aceita o endereço de uma página de loja, que o servidor lê por `/api/fora`. Só fica gravada a que a pessoa escolher, com o endereço de onde veio.
 
 ## Cópias de segurança
 
 - O painel é o único sítio onde os dados mudam, por isso é ele que faz as cópias: segundos depois de cada mudança envia os dados e as fotos novas para `/api/copia`, que os guarda no Workers KV da Cloudflare. Fica uma cópia por dia, sem prazo para acabar.
 - Não há chaves secretas. O pedido leva a sessão da pessoa e é a base de dados que confirma se é membro.
-- Uma coleção vazia nunca substitui uma cópia.
-- `node scripts/repor.mjs copia.json > repor.sql` transforma uma cópia descarregada do painel em SQL, para correr numa base de dados com as migrações aplicadas e sem latas. Se a conta for outra, junta-se `--dono <id>`. As fotos voltam à parte, do Workers KV para a pasta `latas`.
+- Uma coleção vazia nunca substitui uma cópia com latas.
+- No painel, "Repor o que falta" junta o que está numa cópia e já não está na base de dados, com as fotos. Não muda nem apaga nada, e dá número novo a uma lata se o antigo já estiver ocupado.
+- Para uma base de dados nova, `node scripts/repor.mjs copia.json > repor.sql` transforma uma cópia descarregada do painel em SQL, para correr numa base de dados com as migrações aplicadas e sem latas. Se a conta for outra, junta-se `--dono <id>`.
 - Uma tarefa agendada lê a base de dados de 6 em 6 horas, porque o plano grátis da Supabase pausa projetos sem uso.
+
+## Estúdio
+
+- Cada desenho tem um rascunho e uma versão publicada, na tabela `desenhos`, que só os membros leem.
+- Publicar copia as versões publicadas para o Workers KV. A página inicial lê daí, por `/api/sabores`, e por isso não depende de a Supabase estar acordada. Sem nada publicado, mostra as seis latas que vêm no código.
+- Tudo o que chega ao site passa por `confere`, em `latas.ts`: um desenho com campos estranhos não é publicado.
+- A pré-visualização (`/?previa`) usa os rascunhos guardados no próprio browser. Mais ninguém os vê.
+- `medidas.js` tem as medidas das latas e `modelo.js` constrói o metal. A página inicial e o estúdio usam os mesmos.
 
 ## Latas sem 3D
 

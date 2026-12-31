@@ -2,7 +2,7 @@
 // Uso: node scripts/repor.mjs copia.json [--dono <id da conta>] > repor.sql
 import { readFileSync } from "node:fs";
 
-const TABELAS = ["marcas", "produtos", "variantes", "fotos", "unidades"];
+const TABELAS = ["marcas", "produtos", "variantes", "fotos", "unidades", "desenhos"];
 const ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 const [ficheiro, opcao, dono] = process.argv.slice(2);
@@ -11,7 +11,8 @@ if (!ficheiro || (opcao && (opcao !== "--dono" || !ID.test(dono ?? "")))) {
   process.exit(1);
 }
 
-const copia = JSON.parse(readFileSync(ficheiro, "utf8"));
+// As cópias mais antigas ainda não tinham desenhos.
+const copia = { desenhos: [], ...JSON.parse(readFileSync(ficheiro, "utf8")) };
 const falta = TABELAS.filter((t) => !Array.isArray(copia[t]));
 if (falta.length) throw new Error(`A cópia não tem: ${falta.join(", ")}`);
 

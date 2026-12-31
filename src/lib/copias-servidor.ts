@@ -19,12 +19,15 @@ export const resposta = (corpo: BodyInit | null, status = 200, cabecalhos: Recor
   new Response(corpo, { status, headers: { "Cache-Control": "no-store", ...cabecalhos } });
 export const vazio = (status: number) => resposta(null, status);
 
+const SESSAO = /^Bearer ([\w-]+\.([\w-]+)\.[\w-]+)$/;
+export const sessaoDe = (pedido: Request) => SESSAO.exec(pedido.headers.get("Authorization") ?? "")?.[1];
+
 /**
  * Id do dono, se o pedido trouxer a sessão de um membro. É a base de dados que valida a
  * assinatura e a lista de membros: só depois disso é que o conteúdo da sessão merece confiança.
  */
 async function membro(pedido: Request) {
-  const sessao = /^Bearer ([\w-]+\.([\w-]+)\.[\w-]+)$/.exec(pedido.headers.get("Authorization") ?? "");
+  const sessao = SESSAO.exec(pedido.headers.get("Authorization") ?? "");
   if (!sessao) return null;
   const r = await pede("/rest/v1/rpc/sou_membro", sessao[1], { method: "POST", body: "{}" });
   if (!r.ok || (await r.json()) !== true) return null;
@@ -34,7 +37,7 @@ async function membro(pedido: Request) {
 
 export type Cofre = {
   get: (chave: string, tipo: "stream") => Promise<ReadableStream | null>;
-  put: (chave: string, valor: ArrayBuffer, opcoes?: { metadata: unknown }) => Promise<void>;
+  put: (chave: string, valor: ArrayBuffer | string, opcoes?: { metadata: unknown }) => Promise<void>;
   list: (o: { prefix: string; cursor?: string }) => Promise<{
     keys: { name: string; metadata?: unknown }[];
     list_complete: boolean;
@@ -42,15 +45,22 @@ export type Cofre = {
   }>;
 };
 
-/** Só corre a tarefa para membros, e com o espaço das cópias disponível. */
-export async function comCofre(pedido: Request, tarefa: (cofre: Cofre, dono: string) => Promise<Response>) {
+export const cofreAberto = () => (getCloudflareContext().env as { COPIAS?: Cofre }).COPIAS;
+
+/** Corre a tarefa só para membros. */
+export async function soMembros(pedido: Request, tarefa: (dono: string) => Promise<Response>) {
   try {
     const dono = await membro(pedido);
-    if (!dono) return vazio(401);
-    const cofre = (getCloudflareContext().env as { COPIAS?: Cofre }).COPIAS;
-    return cofre ? await tarefa(cofre, dono) : vazio(503);
+    return dono ? await tarefa(dono) : vazio(401);
   } catch (e) {
-    console.error("cópia:", e);
+    console.error(new URL(pedido.url).pathname, e);
     return vazio(502);
   }
 }
+
+/** Só corre a tarefa para membros, e com o espaço das cópias disponível. */
+export const comCofre = (pedido: Request, tarefa: (cofre: Cofre, dono: string) => Promise<Response>) =>
+  soMembros(pedido, async (dono) => {
+    const cofre = cofreAberto();
+    return cofre ? tarefa(cofre, dono) : vazio(503);
+  });

@@ -1,14 +1,14 @@
 "use client";
 
-import { ClipboardPaste, ImageUp, Search } from "lucide-react";
+import { ClipboardPaste, ImageUp, Link2, Search } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { caminhoMini, mensagemErro, urlFoto, type FotoLata, type Lata } from "@/lib/catalogo";
 import { apagaFoto, juntaFoto } from "@/lib/foto";
-import { descarregaFoto } from "@/lib/procura-fotos";
+import { descarregaFoto, fotosDoLink, type Sugestao } from "@/lib/procura-fotos";
 import { supabase } from "@/lib/supabase";
 import { usePainel } from "./painel";
 import { Botao, Campo, Erro } from "./pecas";
-import { SugestoesFotos } from "./sugestoes-fotos";
+import { ListaFotos, SugestoesFotos } from "./sugestoes-fotos";
 
 export function Fotos({ lata }: { lata: Lata }) {
   const { dono, recarrega } = usePainel();
@@ -17,6 +17,7 @@ export function Fotos({ lata }: { lata: Lata }) {
   const [erro, setErro] = useState("");
   const [estado, setEstado] = useState("");
   const [aApagar, setAApagar] = useState<number | null>(null);
+  const [doLink, setDoLink] = useState<Sugestao[]>([]);
   const [aProcurar, setAProcurar] = useState(!lata.fotos.length);
 
   async function faz(nome: string, tarefa: () => Promise<void>) {
@@ -40,6 +41,14 @@ export function Fotos({ lata }: { lata: Lata }) {
       setOrigem("");
     });
   }
+
+  const guarda = (s: Sugestao) =>
+    faz("A guardar a foto", async () => {
+      await juntaFoto(lata, dono, await descarregaFoto(s), s.pagina);
+      setAProcurar(false);
+      setDoLink([]);
+      setOrigem("");
+    });
 
   const colou = useEffectEvent((ev: ClipboardEvent) => {
     const imagens = [...(ev.clipboardData?.files ?? [])].filter((f) => f.type.startsWith("image/"));
@@ -121,26 +130,38 @@ export function Fotos({ lata }: { lata: Lata }) {
         <SugestoesFotos
           lata={lata}
           ocupado={!!estado}
-          escolhe={(s) =>
-            faz("A guardar a foto", async () => {
-              await juntaFoto(lata, dono, await descarregaFoto(s), s.pagina);
-              setAProcurar(false);
-            })
-          }
+          escolhe={guarda}
         />
       ) : (
         <Botao estilo="leve" disabled={!!estado} onClick={() => setAProcurar(true)}>
           <Search aria-hidden size={22} /> Procurar outra na internet
         </Botao>
       )}
-      <Campo
-        rotulo="Link de onde veio a foto"
-        type="url"
-        inputMode="url"
-        value={origem}
-        onChange={(e) => setOrigem(e.target.value)}
-        ajuda="Opcional. Preenche antes de escolher a foto."
-      />
+      <form
+        className="grid gap-3"
+        onSubmit={(ev) => {
+          ev.preventDefault();
+          if (origem.trim()) void faz("A abrir o link", async () => setDoLink(await fotosDoLink(origem.trim())));
+        }}
+      >
+        <Campo
+          rotulo="Link de uma loja ou de uma imagem"
+          type="url"
+          inputMode="url"
+          enterKeyHint="go"
+          placeholder="https://"
+          value={origem}
+          onChange={(e) => {
+            setOrigem(e.target.value);
+            setDoLink([]);
+          }}
+          ajuda="Também fica guardado como origem, se a seguir escolheres ou colares uma foto."
+        />
+        <Botao type="submit" estilo="leve" disabled={!!estado || !origem.trim()}>
+          <Link2 aria-hidden size={22} /> Buscar foto deste link
+        </Botao>
+      </form>
+      {doLink.length > 0 && <ListaFotos fotos={doLink} ocupado={!!estado} escolhe={guarda} />}
       <input
         ref={ficheiro}
         type="file"

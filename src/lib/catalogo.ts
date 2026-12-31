@@ -38,12 +38,24 @@ export type Unidade = {
   atualizado_em: string;
 };
 
+/** Um desenho de lata KR. rascunho e publicado têm a forma de Lata, em components/latas. */
+export type Desenho = {
+  id: number;
+  ordem: number;
+  rascunho: unknown;
+  publicado: unknown;
+  opiniao: "gosto" | "talvez" | "nao" | null;
+  notas: string | null;
+  atualizado_em: string;
+};
+
 export type Tabelas = {
   marcas: Marca[];
   produtos: Produto[];
   variantes: Variante[];
   fotos: FotoLata[];
   unidades: Unidade[];
+  desenhos: Desenho[];
 };
 export type Lata = Variante & {
   marca: string;
@@ -72,14 +84,15 @@ async function tabela<T>(nome: keyof Tabelas, dono: string) {
 }
 
 export async function carregaTabelas(dono: string): Promise<Tabelas> {
-  const [marcas, produtos, variantes, fotos, unidades] = await Promise.all([
+  const [marcas, produtos, variantes, fotos, unidades, desenhos] = await Promise.all([
     tabela<Marca>("marcas", dono),
     tabela<Produto>("produtos", dono),
     tabela<Variante>("variantes", dono),
     tabela<FotoLata>("fotos", dono),
     tabela<Unidade>("unidades", dono),
+    tabela<Desenho>("desenhos", dono),
   ]);
-  return { marcas, produtos, variantes, fotos, unidades };
+  return { marcas, produtos, variantes, fotos, unidades, desenhos };
 }
 
 /** Junta as tabelas numa lista de latas, por marca, produto e número. */
@@ -109,7 +122,9 @@ const nomeCopia = (dono: string) => `kr-catalogo-${dono}`;
 
 export function leCopia(dono: string): Tabelas | null {
   try {
-    return JSON.parse(localStorage.getItem(nomeCopia(dono)) ?? "null");
+    const guardado = JSON.parse(localStorage.getItem(nomeCopia(dono)) ?? "null");
+    // Um aparelho pode ter uma cópia de antes de haver desenhos.
+    return guardado && { desenhos: [], ...guardado };
   } catch {
     return null;
   }

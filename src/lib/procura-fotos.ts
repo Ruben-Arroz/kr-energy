@@ -1,6 +1,17 @@
 import type { Lata } from "./catalogo";
+import { chama } from "./chama";
+import { procuraReferencias, referenciaDe, type Referencia } from "./procura";
 
-export type Sugestao = { codigo: string; nome: string; quantidade: string; mini: string; grande: string; pagina: string };
+export type Sugestao = {
+  codigo: string;
+  nome: string;
+  quantidade: string;
+  mini: string;
+  grande: string;
+  pagina: string;
+  /** Vem de um site que não deixa o browser ler a imagem: passa pelo servidor. */
+  porFora?: boolean;
+};
 
 const CAMPOS = "code,product_name,brands,quantity,image_front_url";
 const IMAGENS = "https://images.openfoodfacts.org/";
@@ -59,6 +70,7 @@ export async function procuraFotos(texto: string, codigo: string | null): Promis
 }
 
 export async function descarregaFoto(s: Sugestao) {
+  if (s.porFora) return (await chama(`/api/fora?${new URLSearchParams({ url: s.grande })}`)).blob();
   // A grande pode demorar muito. Ao fim de 15 segundos serve a pequena, que já está no ecrã.
   for (const endereco of [s.grande, s.mini]) {
     try {
@@ -67,6 +79,60 @@ export async function descarregaFoto(s: Sugestao) {
     } catch {}
   }
   throw new Error("A foto já não está disponível. Escolhe outra.");
+}
+
+const LOJA = "https://www.auchan.pt";
+/** A loja reduz a imagem a pedido, para a lista não descarregar megas. */
+export const miniReferencia = (foto: string) =>
+  `${foto.replace(`${LOJA}/on/`, `${LOJA}/dw/image/v2/BFRC_PRD/on/`)}?sw=300&sh=300&sm=fit`;
+
+const deReferencia = (r: Referencia): Sugestao => ({
+  codigo: r.codigo,
+  nome: r.nome,
+  quantidade: r.ml ? `${r.ml} ml` : "",
+  mini: miniReferencia(r.foto),
+  grande: r.foto,
+  pagina: r.pagina,
+  porFora: true,
+});
+
+/** Fotos de loja, tiradas em estúdio. Respondem logo, sem esperar pela internet. */
+export function fotosDeLoja(texto: string, codigo: string | null) {
+  const certa = codigo ? referenciaDe(codigo) : undefined;
+  return [...new Set([...(certa ? [certa] : []), ...procuraReferencias(texto)])].map(deReferencia);
+}
+
+/** Procura num link colado: uma imagem, ou a página de uma loja. As miniaturas ficam em memória. */
+export async function fotosDoLink(link: string): Promise<Sugestao[]> {
+  const pede = (url: string) => chama(`/api/fora?${new URLSearchParams({ url })}`);
+  const paraSugestoes = async (foto: string, imagem: Blob): Promise<Sugestao> => ({
+    codigo: foto,
+    nome: "",
+    quantidade: "",
+    mini: URL.createObjectURL(imagem),
+    grande: foto,
+    pagina: link,
+    porFora: true,
+  });
+  let r: Response;
+  try {
+    r = await pede(link);
+  } catch (e) {
+    const { status } = e as { status?: number };
+    throw new Error(
+      status === 400
+        ? "Esse link não serve. Tem de começar por https:// e ser de um site público."
+        : status === 424
+          ? "Esse site não deixou ler a página. Copia a imagem e usa Colar."
+          : "Não deu para abrir esse link. Copia a imagem e usa Colar.",
+    );
+  }
+  if (r.headers.get("Content-Type")?.startsWith("image/")) return [await paraSugestoes(link, await r.blob())];
+  const { fotos } = (await r.json()) as { fotos: string[] };
+  const lidas = await Promise.allSettled(fotos.map(async (f) => paraSugestoes(f, await (await pede(f)).blob())));
+  const boas = lidas.flatMap((l) => (l.status === "fulfilled" ? [l.value] : []));
+  if (!boas.length) throw new Error("Não encontrei nenhuma foto nessa página. Copia a imagem e usa Colar.");
+  return boas;
 }
 
 export const noGoogle = (texto: string) =>

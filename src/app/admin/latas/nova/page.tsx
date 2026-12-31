@@ -15,10 +15,13 @@ export default function Nova() {
   const params = useSearchParams();
   const { latas, tabelas, recarrega, mudaPedido } = usePainel();
   const marcas = tabelas.marcas.map((m) => m.nome);
-  const [inicial] = useState(() => separaNome(params.get("nome") ?? "", marcas));
+  const [inicial] = useState(() => {
+    const [marca, nome] = [params.get("marca"), params.get("nome") ?? ""];
+    return marca ? { marca, produto: nome } : separaNome(nome, marcas);
+  });
   const [marca, setMarca] = useState(inicial.marca);
   const [produto, setProduto] = useState(inicial.produto);
-  const [edicao, setEdicao] = useState("Original");
+  const [edicao, setEdicao] = useState(params.get("edicao") ?? "Original");
   const [erro, setErro] = useState("");
   const [ocupado, setOcupado] = useState(false);
 

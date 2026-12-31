@@ -1,4 +1,5 @@
 import { TIPOS, type Lata } from "./catalogo";
+import referencias from "./referencias.json";
 
 const palavras = (s: string) =>
   s
@@ -80,4 +81,36 @@ export function separaNome(pedido: string, marcas: string[]) {
     .filter((m) => limpo.toLowerCase() === m.toLowerCase() || limpo.toLowerCase().startsWith(`${m.toLowerCase()} `))
     .sort((a, b) => b.length - a.length)[0];
   return marca ? { marca, produto: limpo.slice(marca.length).trim() } : { marca: "", produto: limpo };
+}
+
+// ---------- latas à venda em Portugal ----------
+// Lista que vem com o site: funciona sem rede e reconhece um código que ainda não está na coleção.
+export type Referencia = (typeof referencias.latas)[number];
+
+export const referenciaDe = (codigo: string) =>
+  referencias.latas.find((r) => codigoCompleto(r.codigo) === codigoCompleto(codigo));
+
+const chaveReferencia = (r: Referencia) => chaveNome(`${r.marca} ${r.nome}`);
+
+/** Quando a mesma lata se vende em vários tamanhos, o tamanho é a edição. */
+export const edicaoDe = (r: Referencia) =>
+  referencias.latas.some((x) => x.ml !== r.ml && chaveReferencia(x) === chaveReferencia(r)) ? `${r.ml} ml` : "Original";
+
+/** Já está na coleção: pelo código, ou pelo nome se foi registada sem código. */
+export const jaTemos = (latas: Lata[], r: Referencia) =>
+  porCodigo(latas, r.codigo).length > 0 ||
+  latas.some(
+    (l) => mesmaLata(l, r.marca, r.nome, edicaoDe(r)) || (!l.codigo_barras && mesmaLata(l, r.marca, r.nome, "Original")),
+  );
+
+/** As que têm todas as palavras escritas, das mais parecidas para as menos. */
+export function procuraReferencias(pedido: string, maximo = 6): Referencia[] {
+  const pedidas = palavras(pedido);
+  if (!pedidas.length) return [];
+  return referencias.latas
+    .map((r) => ({ r, texto: palavras(`${r.marca} ${r.nome} ${r.ml ?? ""}`) }))
+    .filter(({ texto }) => pedidas.every((p) => texto.some((t) => t.startsWith(p))))
+    .sort((a, b) => a.texto.length - b.texto.length)
+    .slice(0, maximo)
+    .map(({ r }) => r);
 }

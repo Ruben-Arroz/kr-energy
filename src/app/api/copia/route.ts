@@ -24,8 +24,13 @@ export const GET = (pedido: Request) =>
       const copia = DIA.test(dia) ? await cofre.get(`dados/${dono}/${dia}`, "stream") : null;
       return copia ? resposta(copia, 200, { "Content-Type": "application/gzip" }) : vazio(404);
     }
-    const [dados, fotos] = await Promise.all([lista(cofre, `dados/${dono}/`), lista(cofre, `fotos/${dono}/`)]);
-    return resposta(JSON.stringify({ dados, fotos: fotos.map((f) => f.nome) }), 200, {
+    const [dados, fotos, [pulso]] = await Promise.all([
+      lista(cofre, `dados/${dono}/`),
+      lista(cofre, `fotos/${dono}/`),
+      lista(cofre, "pulso"),
+    ]);
+    // pulso: a última leitura automática da base de dados (ver trabalhador.js)
+    return resposta(JSON.stringify({ dados, fotos: fotos.map((f) => f.nome), pulso: pulso?.dados ?? null }), 200, {
       "Content-Type": "application/json",
     });
   });
