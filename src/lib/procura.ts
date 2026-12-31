@@ -1,13 +1,6 @@
-import { TIPOS, type Lata } from "./catalogo";
+import type { Lata } from "./catalogo";
+import { palavras, temPalavra, TIPOS } from "./colecao";
 import referencias from "./referencias.json";
-
-const palavras = (s: string) =>
-  s
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter(Boolean);
 
 export const paraEndereco = (...partes: string[]) => palavras(partes.join(" ")).join("-") || "lata";
 
@@ -50,8 +43,7 @@ export function procura(latas: Lata[], pedido: string): Resultado {
   for (const lata of latas) {
     const tipo = lata.tipo === "normal" ? "" : TIPOS[lata.tipo];
     const texto = palavras([lata.marca, lata.produto, lata.nome, lata.sabor ?? "", tipo].join(" "));
-    const junto = texto.join("");
-    const tem = (p: string) => texto.some((t) => t.startsWith(p)) || (p.length >= 3 && junto.includes(p));
+    const tem = (p: string) => temPalavra(texto, p);
     if (pedidas.every(tem) || lata.numero === numero) {
       exatas.push(lata);
       continue;

@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import { usePainel } from "@/components/admin/painel";
-import { LigacaoBotao, LinhaLata, Subtitulo, Titulo } from "@/components/admin/pecas";
+import { LigacaoBotao, LinhaLata, PaginaPublica, Subtitulo, Titulo } from "@/components/admin/pecas";
 import type { Lata } from "@/lib/catalogo";
+import { agrupa } from "@/lib/colecao";
 
 const FILTROS: Record<string, (l: Lata) => boolean> = {
   Todas: () => true,
   "Sem foto": (l) => !l.fotos.length,
   "Sem código": (l) => !l.codigo_barras,
+  "Sem tamanho": (l) => !l.volume_ml,
   Repetidas: (l) => l.unidades.length > 1,
   Escondidas: (l) => !l.publicada,
 };
@@ -17,7 +19,7 @@ export default function Latas() {
   const { latas } = usePainel();
   const [filtro, setFiltro] = useState("Todas");
   const visiveis = latas.filter(FILTROS[filtro]);
-  const marcas = Map.groupBy(visiveis, (l) => l.marca);
+  const marcas = agrupa(visiveis, (l) => l.marca);
   const unidades = latas.reduce((n, l) => n + l.unidades.length, 0);
 
   return (
@@ -27,6 +29,7 @@ export default function Latas() {
         <p className="text-tinta/75">
           {latas.length} diferentes, {unidades} no total
         </p>
+        <PaginaPublica>Ver a página pública</PaginaPublica>
       </div>
       {latas.length === 0 ? (
         <LigacaoBotao href="/admin/latas/nova">Adicionar a primeira</LigacaoBotao>

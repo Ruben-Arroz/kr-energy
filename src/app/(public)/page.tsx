@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Inicio } from "@/components/latas/inicio";
 import e from "@/components/latas/inicio.module.css";
 
@@ -17,8 +18,10 @@ export default function Home() {
       <section className={e.caminhos}>
         <div id="colecao">
           <h2>A minha coleção</h2>
-          <p>Cada lata com a sua página: marca, sabor, ano e a história da edição.</p>
-          <p className={e.breve}>Em breve</p>
+          <p>Todas na mesma prateleira, à escala umas das outras. Cada lata tem a sua página.</p>
+          <Link href="/colecao" className={e.entra}>
+            Ver a coleção
+          </Link>
         </div>
         <div id="apoiar">
           <h2>Apoiar a KR Energy</h2>

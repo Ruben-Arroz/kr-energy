@@ -1,8 +1,10 @@
 import { caminhoMini, type FotoLata, type Lata } from "./catalogo";
+import { corDaLata, limitesDaLata, recorta } from "./recorte";
 import { supabase } from "./supabase";
 
 const LADO = 1400;
-const LADO_MINI = 320;
+// Chega para a prateleira da página pública num telemóvel com o ecrã muito fino
+const LADO_MINI = 640;
 // O limite no servidor é 1 MB. Com esta folga cabem várias fotos por lata no plano grátis.
 const PESO = 600_000;
 
@@ -52,6 +54,31 @@ function semMargens(imagem: ImageBitmap): Corte {
   };
 }
 
+/** Desenha uma zona da imagem e devolve os pontos, para os poder ler e mudar. */
+function pontos(imagem: ImageBitmap, { x, y, l, a }: Corte, lado: number) {
+  const e = Math.min(1, lado / Math.max(l, a));
+  const tela = document.createElement("canvas");
+  [tela.width, tela.height] = [Math.max(1, Math.round(l * e)), Math.max(1, Math.round(a * e))];
+  const ctx = tela.getContext("2d", { willReadFrequently: true })!;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(imagem, x, y, l, a, 0, 0, tela.width, tela.height);
+  return ctx.getImageData(0, 0, tela.width, tela.height);
+}
+
+/** Tira o fundo branco e corta à medida da lata. Null se a foto não for de estúdio. */
+async function semFundo(imagem: ImageBitmap, corte: Corte) {
+  const p = pontos(imagem, corte, LADO * 1.2);
+  if (!recorta(p.data, p.width, p.height)) return null;
+  const lata = limitesDaLata(p.data, p.width, p.height);
+  if (!lata) return null;
+  return { cor: corDaLata(p.data), imagem: await createImageBitmap(p, lata.x, lata.y, lata.l, lata.a) };
+}
+
+/** Numa foto com fundo, a cor da lata é a do meio da imagem. */
+function corDoMeio(imagem: ImageBitmap, { x, y, l, a }: Corte) {
+  return corDaLata(pontos(imagem, { x: x + l * 0.3, y: y + a * 0.2, l: l * 0.4, a: a * 0.6 }, 240).data);
+}
+
 function reduz(imagem: ImageBitmap, lado: number, tipo: string, qualidade: number, corte?: Corte) {
   const { x, y, l, a } = corte ?? { x: 0, y: 0, l: imagem.width, a: imagem.height };
   const escala = Math.min(1, lado / Math.max(l, a));
@@ -87,14 +114,19 @@ async function prepara(original: Blob) {
   const tipo = teste.ficheiro.type === "image/webp" ? "image/webp" : "image/jpeg";
   let qualidade = 0.85;
   const corte = semMargens(imagem);
-  let grande = await reduz(imagem, LADO, tipo, qualidade, corte);
+  // Sem transparência não vale a pena recortar
+  const limpa = tipo === "image/webp" ? await semFundo(imagem, corte) : null;
+  const [fonte, area] = limpa ? [limpa.imagem, undefined] : [imagem, corte];
+  let grande = await reduz(fonte, LADO, tipo, qualidade, area);
   while (grande.ficheiro.size > PESO && qualidade > 0.4) {
     qualidade -= 0.15;
-    grande = await reduz(imagem, LADO, tipo, qualidade, corte);
+    grande = await reduz(fonte, LADO, tipo, qualidade, area);
   }
-  const mini = await reduz(imagem, LADO_MINI, tipo, 0.8, corte);
+  const mini = await reduz(fonte, LADO_MINI, tipo, 0.8, area);
+  const cor = limpa?.cor ?? corDoMeio(imagem, corte);
+  limpa?.imagem.close();
   imagem.close();
-  return { tipo, grande, mini };
+  return { tipo, grande, mini, recortada: Boolean(limpa), cor };
 }
 
 /** A versão pequena de uma foto já preparada. */
@@ -105,9 +137,9 @@ export async function miniDe(foto: Blob) {
   return mini.ficheiro;
 }
 
-/** Reduz a imagem, envia as duas versões e liga-as à lata. */
+/** Tira o fundo se der, reduz a imagem, envia as duas versões e liga-as à lata. */
 export async function juntaFoto(lata: Lata, dono: string, original: Blob, origem: string | null) {
-  const { tipo, grande, mini } = await prepara(original);
+  const { tipo, grande, mini, recortada, cor } = await prepara(original);
   const caminho = `${dono}/${crypto.randomUUID()}.${tipo === "image/webp" ? "webp" : "jpg"}`;
   const pasta = supabase().storage.from("latas");
   const opcoes = { contentType: tipo, cacheControl: "31536000" };
@@ -126,6 +158,8 @@ export async function juntaFoto(lata: Lata, dono: string, original: Blob, origem
         largura: grande.largura,
         altura: grande.altura,
         origem_url: origem,
+        recortada,
+        cor,
       }));
   }
   if (erro) {

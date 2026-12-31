@@ -1,5 +1,6 @@
 "use client";
 
+import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { caminhoMini, nomeLata, numeroArquivo, urlFoto, type Lata } from "@/lib/catalogo";
@@ -69,6 +70,18 @@ export function Erro({ children }: { children: ReactNode }) {
     </p>
   ) : null;
 }
+
+/** Abre a coleção noutro separador. Com ?agora vê-se logo o que se acabou de mudar no painel. */
+export const PaginaPublica = ({ slug, children }: { slug?: string; children: ReactNode }) => (
+  <a
+    href={`/colecao${slug ? `/${slug}` : ""}?agora`}
+    target="_blank"
+    rel="noopener"
+    className="flex min-h-11 items-center gap-2 justify-self-start font-semibold underline underline-offset-4"
+  >
+    {children} <ExternalLink aria-hidden size={18} />
+  </a>
+);
 
 export const Titulo = ({ children }: { children: ReactNode }) => (
   <h1 className="font-titulo text-[32px] leading-none font-extrabold tracking-tight [font-stretch:115%]">{children}</h1>

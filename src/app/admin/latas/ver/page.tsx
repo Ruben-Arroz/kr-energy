@@ -6,7 +6,7 @@ import { useState } from "react";
 import { DadosLata } from "@/components/admin/dados-lata";
 import { Fotos } from "@/components/admin/fotos";
 import { usePainel } from "@/components/admin/painel";
-import { Botao, Erro, LigacaoBotao, Subtitulo, Titulo } from "@/components/admin/pecas";
+import { Botao, Erro, LigacaoBotao, PaginaPublica, Subtitulo, Titulo } from "@/components/admin/pecas";
 import { LinhaUnidade } from "@/components/admin/unidades";
 import { mensagemErro, nomeLata, numeroArquivo, TIPOS, urlFoto, type Lata } from "@/lib/catalogo";
 import { apagaFicheiros } from "@/lib/foto";
@@ -145,6 +145,7 @@ function Ficha({ lata }: { lata: Lata }) {
           />
           Mostrar na coleção pública
         </label>
+        {lata.publicada && <PaginaPublica slug={lata.slug}>Ver na página pública</PaginaPublica>}
       </section>
 
       <section className="grid gap-3">

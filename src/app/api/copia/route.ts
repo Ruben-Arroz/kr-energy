@@ -1,4 +1,4 @@
-import { comCofre, resposta, vazio, type Cofre } from "@/lib/copias-servidor";
+import { atualizaColecao, atualizaSabores, comCofre, resposta, sessaoDe, vazio, type Cofre } from "@/lib/copias-servidor";
 
 export const dynamic = "force-dynamic";
 
@@ -47,5 +47,8 @@ export const POST = (pedido: Request) =>
     if (!Number.isInteger(latas) || latas < 0) return vazio(400);
     const em = new Date().toISOString();
     await cofre.put(`dados/${dono}/${em.slice(0, 10)}`, corpo, { metadata: { em, latas } });
+    // Mudou alguma coisa no painel: as páginas públicas acompanham
+    const paginas = [atualizaColecao(), atualizaSabores(cofre, dono, sessaoDe(pedido), true)];
+    for (const p of await Promise.allSettled(paginas)) if (p.status === "rejected") console.error(p.reason);
     return vazio(204);
   });

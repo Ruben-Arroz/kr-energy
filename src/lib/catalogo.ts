@@ -1,11 +1,8 @@
-import { supabase, SUPABASE_URL } from "./supabase";
+import { agrupa, type TIPOS } from "./colecao";
+import { supabase } from "./supabase";
 
-export const TIPOS = {
-  normal: "Normal",
-  edicao_limitada: "Edição limitada",
-  patrocinio: "Patrocínio",
-  colaboracao: "Colaboração",
-} as const;
+export { caminhoMini, numeroArquivo, TIPOS, urlFoto } from "./colecao";
+
 export const ESTADOS = { cheia: "Cheia", vazia: "Vazia", danificada: "Danificada" } as const;
 
 type Marca = { id: number; nome: string };
@@ -24,9 +21,18 @@ type Variante = {
   codigo_barras: string | null;
   avaliacao: number | null;
   publicada: boolean;
+  volume_ml: number | null;
   atualizado_em: string;
 };
-export type FotoLata = { id: number; variante_id: number; caminho: string; ordem: number; origem_url: string | null };
+export type FotoLata = {
+  id: number;
+  variante_id: number;
+  caminho: string;
+  ordem: number;
+  origem_url: string | null;
+  /** Já sem fundo */
+  recortada: boolean;
+};
 export type Unidade = {
   id: number;
   variante_id: number;
@@ -38,6 +44,9 @@ export type Unidade = {
   atualizado_em: string;
 };
 
+/** Uma lata KR guardada para se poder voltar a ela. sozinha: foi o estúdio que a guardou, ao sair do site ou antes de ser mudada. */
+export type Versao = { em: string; lata: unknown; sozinha?: "site" | "abrir" };
+
 /** Um desenho de lata KR. rascunho e publicado têm a forma de Lata, em components/latas. */
 export type Desenho = {
   id: number;
@@ -46,6 +55,8 @@ export type Desenho = {
   publicado: unknown;
   opiniao: "gosto" | "talvez" | "nao" | null;
   notas: string | null;
+  /** A mais recente primeiro */
+  versoes: Versao[];
   atualizado_em: string;
 };
 
@@ -99,8 +110,8 @@ export async function carregaTabelas(dono: string): Promise<Tabelas> {
 export function juntaLatas(t: Tabelas): Lata[] {
   const marcas = new Map(t.marcas.map((m) => [m.id, m.nome]));
   const produtos = new Map(t.produtos.map((p) => [p.id, p]));
-  const fotos = Map.groupBy(t.fotos, (f) => f.variante_id);
-  const unidades = Map.groupBy(t.unidades, (u) => u.variante_id);
+  const fotos = agrupa(t.fotos, (f) => f.variante_id);
+  const unidades = agrupa(t.unidades, (u) => u.variante_id);
   return t.variantes
     .map((v) => {
       const p = produtos.get(v.produto_id);
@@ -140,25 +151,21 @@ export function guardaCopia(dono: string, t: Tabelas) {
 
 export const apagaCopia = (dono: string) => localStorage.removeItem(nomeCopia(dono));
 
-// ---------- fotos ----------
-export const caminhoMini = (caminho: string) => caminho.replace(/(\.\w+)$/, "-mini$1");
-
-export const urlFoto = (caminho: string) => `${SUPABASE_URL}/storage/v1/object/public/latas/${caminho}`;
-
 // ---------- texto ----------
-export const numeroArquivo = (n: number) => String(n).padStart(3, "0");
-
 /** "Mango Loco", ou "Mango Loco, Edição Japão" quando não é a original. */
 export const nomeLata = (l: Pick<Lata, "produto" | "nome">) =>
   l.nome.toLowerCase() === "original" ? l.produto : `${l.produto}, ${l.nome}`;
+
+export const semLigacao = (erro: unknown) => /fetch|network|load failed/i.test((erro as { message?: string } | null)?.message ?? "");
 
 export function mensagemErro(erro: unknown) {
   const { message = "", code = "" } = (erro ?? {}) as { message?: string; code?: string };
   if (message.includes("lata_repetida")) return "Já tens uma lata com esta marca, este nome e esta edição.";
   if (message.includes("lata_inexistente")) return "Esta lata já não existe.";
   if (code === "23505") return "Já existe uma marca ou um produto com esse nome.";
+  if (code === "PGRST116") return "Já não existe. Foi apagado noutro aparelho.";
   if (code === "42501") return "Esta conta não tem permissão para gravar.";
-  if (/fetch|network|load failed/i.test(message)) return "Sem ligação. Nada foi gravado: tenta outra vez.";
+  if (semLigacao(erro)) return "Sem ligação. Nada foi gravado: tenta outra vez.";
   if (message.startsWith("A foto já não")) return message;
   return `Não deu para gravar. ${message}`.trim();
 }

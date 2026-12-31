@@ -2,9 +2,10 @@
 
 import { useState, type SubmitEvent } from "react";
 import { mensagemErro, TIPOS, type Lata } from "@/lib/catalogo";
-import { codigo, numero, texto } from "@/lib/formulario";
+import { codigo, numero, texto, volume } from "@/lib/formulario";
 import { supabase } from "@/lib/supabase";
 import { CampoSugestoes } from "./campo-sugestoes";
+import { CampoVolume, ERRO_VOLUME } from "./campo-volume";
 import { usePainel } from "./painel";
 import { Botao, Campo, CampoTexto, Erro, Escolha } from "./pecas";
 
@@ -42,7 +43,9 @@ export function DadosLata({ lata, feito }: { lata: Lata; feito: () => void }) {
     const barras = codigo(dados, "codigo");
     const avaliacao = numero(dados, "avaliacao");
     const quando = lancamento(dados, precisao);
+    const ml = volume(dados, "volume");
     if (barras === undefined) return setErro("O código de barras tem entre 8 e 14 algarismos.");
+    if (ml === undefined) return setErro(ERRO_VOLUME);
     if (avaliacao === undefined || (avaliacao ?? 0) > 5) return setErro("A avaliação vai de 0 a 5.");
     if (!quando) return setErro("A data de lançamento não está completa.");
     setErro("");
@@ -70,6 +73,7 @@ export function DadosLata({ lata, feito }: { lata: Lata; feito: () => void }) {
           descricao: texto(dados, "descricao"),
           curiosidades: texto(dados, "curiosidades"),
           avaliacao,
+          volume_ml: ml,
           ...quando,
         })
         .eq("id", lata.id));
@@ -104,6 +108,7 @@ export function DadosLata({ lata, feito }: { lata: Lata; feito: () => void }) {
       <Campo rotulo="Edição" name="nome" defaultValue={lata.nome} ajuda="Original, se for a lata normal." />
       <Escolha rotulo="Tipo" name="tipo" opcoes={TIPOS} defaultValue={lata.tipo} />
       <Campo rotulo="Sabor" name="sabor" defaultValue={lata.sabor ?? ""} ajuda="É igual em todas as edições deste nome." />
+      <CampoVolume inicial={lata.volume_ml} />
       <Campo rotulo="Código de barras" name="codigo" inputMode="numeric" defaultValue={lata.codigo_barras ?? ""} />
       <div className="grid grid-cols-2 items-end gap-3">
         <Escolha rotulo="Lançamento" opcoes={PRECISAO} value={precisao} onChange={(e) => setPrecisao(e.target.value)} />

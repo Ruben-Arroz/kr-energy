@@ -1,14 +1,17 @@
-import { pede, vazio } from "@/lib/copias-servidor";
+import { atualizaColecao, vazio } from "@/lib/copias-servidor";
 
 export const dynamic = "force-dynamic";
 
-/** Uma leitura pequena à base de dados. O plano grátis da Supabase pausa projetos sem uso. */
+/**
+ * Uma leitura à base de dados de vez em quando. O plano grátis da Supabase pausa projetos sem uso.
+ * Aproveita para deixar a página da coleção em dia.
+ */
 export async function GET() {
   try {
-    const r = await pede("/rest/v1/marcas?select=id&limit=1");
-    await r.arrayBuffer();
-    return vazio(r.ok ? 204 : 502);
-  } catch {
+    await atualizaColecao();
+    return vazio(204);
+  } catch (e) {
+    console.error(e);
     return vazio(502);
   }
 }

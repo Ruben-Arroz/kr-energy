@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/ui/logo";
 import { confere, LATAS, MAXIMO_NO_SITE, type Lata } from "./latas";
@@ -321,7 +322,7 @@ export function Inicio({ children }: { children: React.ReactNode }) {
           <a href="#marca">A marca</a>
         </nav>
         <nav className={`${e.nav} ${e.direita}`} aria-label="Site">
-          <a href="#colecao">A minha coleção</a>
+          <Link href="/colecao">A minha coleção</Link>
           <a href="#apoiar">Apoiar</a>
         </nav>
         {N > 1 && (

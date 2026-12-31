@@ -3,11 +3,12 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type SubmitEvent } from "react";
 import { CampoSugestoes } from "@/components/admin/campo-sugestoes";
+import { CampoVolume, ERRO_VOLUME } from "@/components/admin/campo-volume";
 import { usePainel } from "@/components/admin/painel";
 import { Botao, Campo, Erro, Escolha, LinhaLata, Titulo } from "@/components/admin/pecas";
 import { mensagemErro, TIPOS } from "@/lib/catalogo";
-import { codigo, numero, texto } from "@/lib/formulario";
-import { mesmaLata, paraEndereco, separaNome } from "@/lib/procura";
+import { codigo, numero, texto, volume } from "@/lib/formulario";
+import { mesmaLata, paraEndereco, referenciaDe, separaNome } from "@/lib/procura";
 import { supabase } from "@/lib/supabase";
 
 export default function Nova() {
@@ -24,6 +25,8 @@ export default function Nova() {
   const [edicao, setEdicao] = useState(params.get("edicao") ?? "Original");
   const [erro, setErro] = useState("");
   const [ocupado, setOcupado] = useState(false);
+  // Se o código for de uma lata à venda cá, o tamanho já se sabe
+  const mlConhecido = referenciaDe(params.get("codigo") ?? "")?.ml;
 
   const daMarca = latas.filter((l) => l.marca.toLowerCase() === marca.trim().toLowerCase());
   const lugares = [...new Set(tabelas.unidades.map((u) => u.localizacao).filter((x) => x !== null))].sort();
@@ -34,6 +37,8 @@ export default function Nova() {
     const dados = new FormData(ev.currentTarget);
     const preco = numero(dados, "preco");
     const barras = codigo(dados, "codigo");
+    const ml = volume(dados, "volume");
+    if (ml === undefined) return setErro(ERRO_VOLUME);
     if (preco === undefined) return setErro("O preço tem de ser um número, como 1,99.");
     if (barras === undefined) return setErro("O código de barras tem entre 8 e 14 algarismos.");
     setErro("");
@@ -49,6 +54,7 @@ export default function Nova() {
       p_codigo_barras: barras,
       p_localizacao: texto(dados, "localizacao"),
       p_preco: preco,
+      p_volume_ml: ml,
     });
     if (error) {
       setErro(mensagemErro(error));
@@ -86,6 +92,7 @@ export default function Nova() {
             </ul>
           </div>
         )}
+        <CampoVolume inicial={mlConhecido} />
         <Campo rotulo="Código de barras" name="codigo" inputMode="numeric" defaultValue={params.get("codigo") ?? ""} />
         <details className="border-y border-tinta/15">
           <summary className="flex min-h-14 cursor-pointer items-center font-semibold">Mais dados, se quiseres</summary>

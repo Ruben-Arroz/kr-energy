@@ -11,7 +11,9 @@ if (!ficheiro || (opcao && (opcao !== "--dono" || !ID.test(dono ?? "")))) {
   process.exit(1);
 }
 
-// As cópias mais antigas ainda não tinham desenhos.
+// Colunas obrigatórias que as cópias mais antigas ainda não tinham
+const NOVAS = { fotos: { recortada: false }, desenhos: { versoes: [] } };
+// Nem todas tinham desenhos.
 const copia = { desenhos: [], ...JSON.parse(readFileSync(ficheiro, "utf8")) };
 const falta = TABELAS.filter((t) => !Array.isArray(copia[t]));
 if (falta.length) throw new Error(`A cópia não tem: ${falta.join(", ")}`);
@@ -24,6 +26,7 @@ const linhas = [
 ];
 for (const t of TABELAS) {
   const dados = copia[t].map((l) => ({
+    ...NOVAS[t],
     ...l,
     ...(dono && { owner_id: dono }),
     // As fotos estão numa pasta com o id da conta.

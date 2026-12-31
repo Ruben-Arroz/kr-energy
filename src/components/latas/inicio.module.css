@@ -291,6 +291,23 @@
   font-weight: 700;
 }
 
+.entra {
+  display: inline-grid;
+  align-content: center;
+  min-height: 50px;
+  margin-top: 20px;
+  padding: 0 24px;
+  border-radius: 99px;
+  background: var(--fundo);
+  color: var(--texto);
+  font-weight: 700;
+  transition: transform 0.15s;
+}
+
+.entra:active {
+  transform: scale(0.97);
+}
+
 .rodape {
   display: flex;
   flex-wrap: wrap;
