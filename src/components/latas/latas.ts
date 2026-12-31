@@ -1,5 +1,9 @@
+import { CORES_METAL, FORMATOS } from "./medidas";
+
 export type Lata = {
   id: string;
+  /** Desenho do rótulo: um dos de rotulos.js. */
+  arte: string;
   nome: string;
   sabor: string;
   texto: string;
@@ -10,10 +14,21 @@ export type Lata = {
   tinta: string;
   base: string;
   metal: number;
+  formato: string;
+  tampa: string;
+  anilha: string;
+  /** 0 é mate, 1 é brilhante. */
+  brilho: number;
+  gotas: boolean;
 };
 
+const DE_SERIE = { formato: "lata500", tampa: "prata", anilha: "prata", brilho: 0.7, gotas: true };
+
+/** Mais do que isto não cabe na fila final da página inicial. */
+export const MAXIMO_NO_SITE = 8;
+
 // cores: arte da lata. fundo: a mesma arte, em tons próximos, para o cenário.
-export const LATAS: Lata[] = [
+const DESENHOS: Omit<Lata, "arte" | keyof typeof DE_SERIE>[] = [
   {
     id: "original",
     nome: "Original",
@@ -93,3 +108,49 @@ export const LATAS: Lata[] = [
     metal: 0.7,
   },
 ];
+
+/** Os desenhos que vêm com o código. São os que aparecem se ainda não houver nada escolhido no painel. */
+export const LATAS: Lata[] = DESENHOS.map((l) => ({ ...DE_SERIE, ...l, arte: l.id }));
+export const ARTES = Object.fromEntries(LATAS.map((l) => [l.arte, l]));
+
+const COR = /^#[0-9a-f]{6}$/i;
+const texto = (v: unknown, maximo: number) => (typeof v === "string" && v.trim().length <= maximo ? v.trim() : null);
+const entre = (v: unknown) => (typeof v === "number" && v >= 0 && v <= 1 ? v : null);
+
+/** Confirma um desenho vindo da base de dados. Devolve null se lhe faltar alguma coisa. */
+export function confere(v: unknown): Lata | null {
+  if (!v || typeof v !== "object") return null;
+  const l = v as Record<string, unknown>;
+  const modelo = typeof l.arte === "string" && Object.hasOwn(ARTES, l.arte) ? ARTES[l.arte] : null;
+  if (!modelo) return null;
+  const cores = (c: unknown, tamanho: number): c is string[] =>
+    Array.isArray(c) && c.length === tamanho && c.every((x) => typeof x === "string" && COR.test(x));
+  const cor = (c: unknown): c is string => typeof c === "string" && COR.test(c);
+  const [nome, sabor, frase] = [texto(l.nome, 24), texto(l.sabor, 40), texto(l.texto, 180)];
+  const [metal, brilho] = [entre(l.metal), entre(l.brilho)];
+  if (!nome || sabor === null || frase === null || metal === null || brilho === null) return null;
+  if (!cores(l.cores, modelo.cores.length) || !cores(l.fundo, modelo.fundo.length)) return null;
+  if (!cor(l.logo) || !cor(l.tinta) || !cor(l.base) || !(l.contorno === null || cor(l.contorno))) return null;
+  if (typeof l.formato !== "string" || !Object.hasOwn(FORMATOS, l.formato)) return null;
+  if (typeof l.tampa !== "string" || !Object.hasOwn(CORES_METAL, l.tampa)) return null;
+  if (typeof l.anilha !== "string" || !Object.hasOwn(CORES_METAL, l.anilha)) return null;
+  return {
+    id: String(l.id ?? modelo.id).slice(0, 40),
+    arte: modelo.arte,
+    nome,
+    sabor,
+    texto: frase,
+    cores: l.cores,
+    fundo: l.fundo,
+    logo: l.logo,
+    contorno: l.contorno,
+    tinta: l.tinta,
+    base: l.base,
+    metal,
+    formato: l.formato,
+    tampa: l.tampa,
+    anilha: l.anilha,
+    brilho,
+    gotas: l.gotas !== false,
+  };
+}

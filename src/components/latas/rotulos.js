@@ -1,5 +1,7 @@
 // Rótulos das latas KR, desenhados por código. A arte repete-se na horizontal para dar a volta à lata.
 import { KR, ENERGY } from "./logo-plana";
+import { FORMATOS } from "./medidas";
+import { VOLTA } from "./simbolo-volta";
 
 export const W = 2048,
   H = 1456;
@@ -719,70 +721,18 @@ function barras(g, d12, x, y, w, h) {
   g.textAlign = "left";
 }
 
-// Símbolos: servir fresco, reciclar a lata, não deitar para o chão
-const SIMBOLOS = [
-  (g) => {
-    for (let k = 0; k < 6; k++) {
-      g.save();
-      g.rotate((k * Math.PI) / 3);
-      g.beginPath();
-      g.moveTo(0, 0);
-      g.lineTo(0, -34);
-      g.moveTo(-10, -30);
-      g.lineTo(0, -20);
-      g.lineTo(10, -30);
-      g.stroke();
-      g.restore();
-    }
-  },
-  (g) => {
-    for (let k = 0; k < 3; k++) {
-      g.save();
-      g.rotate((k * T) / 3);
-      g.beginPath();
-      g.arc(0, 0, 30, -2.2, -0.62);
-      g.stroke();
-      g.beginPath();
-      g.moveTo(34, -30);
-      g.lineTo(29, -10);
-      g.lineTo(11, -21);
-      g.closePath();
-      g.fill();
-      g.restore();
-    }
-  },
-  (g) => {
-    g.beginPath();
-    g.arc(-12, -26, 7, 0, T);
-    g.fill();
-    g.beginPath();
-    g.moveTo(-12, -14);
-    g.lineTo(-12, 10);
-    g.lineTo(-20, 34);
-    g.moveTo(-12, 10);
-    g.lineTo(-3, 34);
-    g.moveTo(-12, -9);
-    g.lineTo(6, 0);
-    g.stroke();
-    g.fillRect(6, -4, 9, 9);
-    g.beginPath();
-    g.moveTo(9, 14);
-    g.lineTo(30, 14);
-    g.lineTo(27, 34);
-    g.lineTo(12, 34);
-    g.closePath();
-    g.stroke();
-  },
-];
-
-// Costas da lata: tudo o que a lei e o hábito põem num rótulo
-function costas(g, l, kr, en) {
-  const f = FICHA[l.id],
+// Costas da lata: tudo o que a lei e o hábito põem num rótulo. Um centímetro são perto de 100 pontos.
+// O código de barras e o lugar do símbolo Volta seguem as Especificações Técnicas SDR (v2.0):
+// código na vertical, preto sobre branco, longe das bordas, e símbolo de 10 mm alinhado com ele.
+function costas(g, l, kr, en, volta) {
+  const f = FICHA[l.arte],
+    { ml } = FORMATOS[l.formato],
     papel = l.contorno || l.logo,
     cor = l.contorno ? l.logo : l.cores[1],
-    P = 292,
+    P = 372,
     x = -P + 34,
     w = 2 * P - 68,
+    vezes = ml / 100,
     corpo = LETRA.texto;
   g.fillStyle = papel;
   g.beginPath();
@@ -804,17 +754,22 @@ function costas(g, l, kr, en) {
   do g.font = "800 " + k-- + "px " + LETRA.titulo;
   while (g.measureText(l.nome).width > w - 96);
   g.fillText(l.nome, x + 92, 188);
-  g.font = "600 29px " + corpo;
-  g.fillText(l.sabor, x + 94, 228);
-  let y = 306;
-  g.font = "500 27px " + corpo;
-  y = paragrafo(g, l.texto, x, y, w, 34);
-  fio(y - 12);
-  y += 24;
-  g.font = "700 22px " + corpo;
+  g.font = "600 30px " + corpo;
+  g.fillText(l.sabor, x + 94, 230);
+  let y = 304;
+  g.font = "500 26px " + corpo;
+  if (l.texto) {
+    // Há lugar para três linhas: uma frase maior fica em letra mais pequena
+    let t = 26;
+    while (t > 18 && g.measureText(l.texto).width > w * 2.7) g.font = "500 " + --t + "px " + corpo;
+    y = paragrafo(g, l.texto, x, y, w, t + 6);
+  }
+  fio(y - 16);
+  y += 20;
+  g.font = "700 26px " + corpo;
   g.fillText("Bebida energética gaseificada com taurina e cafeína", x, y, w);
-  y += 30;
-  g.font = "500 21.5px " + corpo;
+  y += 32;
+  g.font = "500 24px " + corpo;
   y = paragrafo(
     g,
     "Ingredientes: água, açúcar, " +
@@ -825,91 +780,100 @@ function costas(g, l, kr, en) {
     x,
     y,
     w,
-    27,
+    29,
   );
-  y += 14;
+  y += 12;
   g.fillRect(x, y - 16, w, 34);
   g.fillStyle = papel;
-  g.font = "700 21px " + corpo;
-  g.fillText("Valor nutricional", x + 10, y + 8);
+  g.font = "700 22px " + corpo;
+  g.fillText("Valor nutricional", x + 10, y + 9);
   g.textAlign = "right";
-  g.fillText("100 ml", x + w - 128, y + 8);
-  g.fillText("500 ml", x + w - 10, y + 8);
+  g.fillText("100 ml", x + w - 188, y + 9);
+  g.fillText(ml + " ml", x + w - 10, y + 9);
   g.fillStyle = cor;
-  y += 44;
+  y += 46;
   for (const [n, a, b, forte] of [
-    ["Energia", f.kj + " kJ / " + f.kcal + " kcal", f.kj * 5 + " / " + f.kcal * 5, 1],
+    ["Energia", f.kj + " kJ / " + f.kcal + " kcal", Math.round(f.kj * vezes) + " / " + Math.round(f.kcal * vezes), 1],
     ["Lípidos", "0 g", "0 g", 1],
-    ["Hidratos de carbono", pt(f.hc, 1) + " g", pt(f.hc * 5) + " g", 1],
-    ["dos quais açúcares", pt(f.hc, 1) + " g", pt(f.hc * 5) + " g"],
+    ["Hidratos de carbono", pt(f.hc, 1) + " g", pt(f.hc * vezes) + " g", 1],
+    ["dos quais açúcares", pt(f.hc, 1) + " g", pt(f.hc * vezes) + " g"],
     ["Proteínas", "0 g", "0 g", 1],
-    ["Sal", "0,2 g", "1 g", 1],
-    ["Niacina", "8 mg", "40 mg", 1],
-    ["Vitamina B6", "0,8 mg", "4 mg", 1],
-    ["Vitamina B12", "2 µg", "10 µg", 1],
+    ["Sal", "0,2 g", pt(0.2 * vezes, 1) + " g", 1],
+    ["Niacina", "8 mg", pt(8 * vezes) + " mg", 1],
+    ["Vitamina B6", "0,8 mg", pt(0.8 * vezes, 1) + " mg", 1],
+    ["Vitamina B12", "2 µg", pt(2 * vezes) + " µg", 1],
   ]) {
     g.textAlign = "left";
-    g.font = (forte ? "600" : "400") + " 20.5px " + corpo;
+    g.font = (forte ? "600" : "400") + " 23px " + corpo;
     g.fillText(n, x + (forte ? 10 : 28), y);
     g.textAlign = "right";
-    g.fillText(a, x + w - 128, y);
+    g.fillText(a, x + w - 188, y);
     g.fillText(b, x + w - 10, y);
     g.globalAlpha = 0.4;
-    fio(y + 9, 1.5);
+    fio(y + 7, 1.5);
     g.globalAlpha = 1;
     y += 32;
   }
+  // Fundo do painel: código de barras e símbolo Volta à esquerda, avisos à direita
+  const b = 1354 - 30 - 373,
+    branco = 259 + 128;
   g.textAlign = "left";
-  y += 16;
-  g.font = "700 24px " + corpo;
-  y = paragrafo(
-    g,
-    "Teor elevado de cafeína. Não recomendado a crianças nem a grávidas ou lactantes (32~mg/100~ml).",
-    x,
-    y,
-    w,
-    30,
-  );
+  g.fillStyle = "#fff";
+  g.beginPath();
+  g.roundRect(x, b, branco, 373, 10);
+  g.fill();
+  g.save();
+  g.translate(x, b + 373);
+  g.rotate(-Math.PI / 2);
+  barras(g, f.codigo, 0, 0, 373, 259);
+  g.restore();
+  g.save();
+  g.translate(x + 259 + 18, b + 36);
+  if (volta) {
+    g.fillStyle = "#000";
+    g.fill(new Path2D(VOLTA), "evenodd");
+  } else {
+    g.strokeStyle = g.fillStyle = "#6b6f6d";
+    g.lineWidth = 2;
+    g.setLineDash([6, 6]);
+    g.beginPath();
+    g.roundRect(1, 1, 84, 98, 10);
+    g.stroke();
+    g.font = "600 17px " + corpo;
+    g.textAlign = "center";
+    ["Espaço", "símbolo", "Volta"].forEach((t, q) => g.fillText(t, 43, 35 + q * 22));
+  }
+  g.restore();
+  g.setLineDash([]);
+  g.fillStyle = cor;
+  const d = x + branco + 24,
+    dw = w - branco - 24;
+  g.font = "800 58px " + LETRA.titulo;
+  g.fillText(ml + " ml", d, b + 44, dw);
+  g.font = "700 22px " + corpo;
+  let z = paragrafo(g, "Teor elevado de cafeína. Não recomendado a crianças nem a grávidas ou lactantes (32~mg/100~ml).", d, b + 88, dw, 26);
   g.font = "500 20px " + corpo;
-  y = paragrafo(
-    g,
-    "Consumir com moderação. Conservar em local fresco e seco. Lote e validade: ver fundo da lata.",
-    x,
-    y + 2,
-    w,
-    24,
-  );
-  // Fundo do painel: código de barras à esquerda, volume e símbolos à direita
-  const b = 1354 - 34 - 168;
-  barras(g, f.codigo, x, b, 300, 168);
-  g.fillStyle = g.strokeStyle = cor;
-  g.font = "800 50px " + LETRA.titulo;
-  g.fillText("500 ml", x + 322, b + 40, w - 322);
-  g.lineWidth = 5;
-  SIMBOLOS.forEach((d, q) => {
-    g.save();
-    g.translate(x + 346 + q * 72, b + 92);
-    g.scale(0.8, 0.8);
-    d(g);
-    g.restore();
-  });
-  g.font = "500 17px " + corpo;
-  paragrafo(g, "Rótulo provisório, valores de exemplo", x + 322, b + 146, w - 322, 20);
-  return y - b;
+  z = paragrafo(g, "Consumir com moderação. Conservar em local fresco e seco.", d, z + 8, dw, 24);
+  z = paragrafo(g, "Lote e validade: ver fundo da lata.", d, z + 4, dw, 24);
+  g.font = "600 18px " + corpo;
+  z = paragrafo(g, "Rótulo provisório, valores de exemplo", d, z + 4, dw, 21);
+  return Math.max(y - 20 - b, z - 21 - (b + 373));
 }
 
-export function rotulo(l, w = W) {
+/** volta: desenha o símbolo Volta em vez do lugar reservado. Só no estúdio, que é privado. */
+export function rotulo(l, w = W, { volta = false } = {}) {
   const h = Math.round((w * H) / W),
     c = tela(w, h),
     g = c.getContext("2d"),
     e = w / W;
-  ARTE[l.id](g, w, h, l.cores);
+  ARTE[l.arte](g, w, h, l.cores);
   g.setTransform(e, 0, 0, e, 0, 0);
   g.lineJoin = "round";
   const kr = new Path2D(KR),
     en = new Path2D(ENERGY),
     papel = l.contorno || l.logo,
-    cor = l.contorno ? l.logo : l.cores[1];
+    cor = l.contorno ? l.logo : l.cores[1],
+    { ml } = FORMATOS[l.formato];
   // Frente
   g.save();
   g.translate(W / 2, 104);
@@ -941,22 +905,25 @@ export function rotulo(l, w = W) {
   g.textBaseline = "alphabetic";
   let k = 46;
   do g.font = "800 " + k-- + "px " + LETRA.titulo;
-  while (g.measureText(l.sabor).width > 400);
+  while (g.measureText(l.sabor).width > 400 && k > 12);
   g.fillText(l.sabor, W / 2, 1278);
   g.font = "600 27px " + LETRA.texto;
-  g.fillText("Bebida energética, 500 ml", W / 2, 1316);
+  g.fillText("Bebida energética, " + ml + " ml", W / 2, 1316);
   g.textAlign = "left";
   // Lados: nome de um, cafeína do outro
   for (const [x, n, s] of [
-    [W * 0.25, l.nome, "Lata de 500 ml, servir fresca"],
-    [W * 0.75, "160 mg", "de cafeína por lata"],
+    [W * 0.25, l.nome, "Lata de " + ml + " ml, servir fresca"],
+    [W * 0.75, Math.round(ml * 0.32) + " mg", "de cafeína por lata"],
   ]) {
     g.save();
     g.translate(x, H - 118);
     g.rotate(-Math.PI / 2);
     g.textBaseline = "middle";
-    g.font = "800 104px " + LETRA.titulo;
-    const a = g.measureText(n).width;
+    let t = 104;
+    do g.font = "800 " + t-- + "px " + LETRA.titulo;
+    while (g.measureText(n).width > H - 290);
+    const a = g.measureText(n).width,
+      letra = g.font;
     g.font = "600 42px " + LETRA.texto;
     const m = Math.max(a, g.measureText(s).width) + 76;
     g.fillStyle = papel;
@@ -964,7 +931,7 @@ export function rotulo(l, w = W) {
     g.roundRect(-38, -106, m, 212, 22);
     g.fill();
     g.fillStyle = cor;
-    g.font = "800 104px " + LETRA.titulo;
+    g.font = letra;
     g.fillText(n, 0, -26);
     g.font = "600 42px " + LETRA.texto;
     g.fillText(s, 2, 62);
@@ -973,7 +940,7 @@ export function rotulo(l, w = W) {
   for (const x of [0, W]) {
     g.save();
     g.translate(x, 0);
-    const sobra = costas(g, l, kr, en);
+    const sobra = costas(g, l, kr, en, volta);
     if (sobra > 8) console.warn("rótulo sem espaço:", l.id, Math.round(sobra));
     g.restore();
   }
@@ -982,6 +949,6 @@ export function rotulo(l, w = W) {
 export function cenario(l, w = 1600) {
   const h = Math.round((w * H) / W),
     c = tela(w, h);
-  ARTE[l.id](c.getContext("2d"), w, h, l.fundo);
+  ARTE[l.arte](c.getContext("2d"), w, h, l.fundo);
   return c;
 }

@@ -1,10 +1,9 @@
 // A mesma cena sem WebGL, para os telemóveis que não abrem 3D: o rótulo é cortado em tiras
 // verticais e cada tira é posta no sítio onde estaria se a lata fosse redonda.
-import { LATAS } from "./latas";
+import { arruma, CORES_METAL, FORMATOS, faixa, perfil } from "./medidas";
 import { rotulo, cenario } from "./rotulos";
 
-const N = LATAS.length,
-  T = Math.PI * 2;
+const T = Math.PI * 2;
 const limita = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const suave = (v) => {
   v = limita(v);
@@ -12,25 +11,6 @@ const suave = (v) => {
 };
 const mod = (a, n) => ((a % n) + n) % n;
 
-// Medidas em centímetros, iguais às da cena 3D
-const RAIO = 3.3,
-  MEIO = 8.3,
-  Y0 = 1,
-  Y1 = 15.5;
-const PERFIL = [
-  [2.35, 0.25],
-  [2.62, 0.42],
-  [2.98, 0.86],
-  [3.2, 1.22],
-  [3.29, 1.6],
-  [3.3, 2],
-  [3.3, 14.1],
-  [3.27, 14.4],
-  [3.15, 14.85],
-  [2.92, 15.4],
-  [2.72, 15.86],
-  [2.62, 16.15],
-];
 const ALTO = 2 * Math.tan((24 * Math.PI) / 360);
 
 // Luz de estúdio: bordas escuras e dois reflexos altos
@@ -57,7 +37,8 @@ const METAL = [
   [1, "#3f4342"],
 ];
 
-export function cria(tela) {
+export function cria(tela, latas) {
+  const N = latas.length;
   const g = tela.getContext("2d", { alpha: false });
   if (!g) throw new Error("sem canvas 2D");
   const rot = [],
@@ -86,6 +67,13 @@ export function cria(tela) {
 
   // x, y: centro da lata no ecrã. s: pixéis por centímetro. t: parte da volta em que entra o rótulo b.
   function lata({ x, y, s, dist, a, b, t, angulo, inclina }) {
+    const l = latas[t > 0.5 ? b : a],
+      f = FORMATOS[l.formato],
+      RAIO = f.R,
+      MEIO = f.A / 2,
+      [Y0, Y1] = faixa(f),
+      corte = perfil(f),
+      topo = f.A;
     const A = rot[a] || rot[b],
       B = rot[b] || rot[a],
       r = RAIO * s;
@@ -95,26 +83,31 @@ export function cria(tela) {
     g.rotate(inclina);
     const alt = (v) => (MEIO - v) * s;
 
-    // Tampa e fundo, em alumínio
-    g.fillStyle = degrade(METAL, 2.7 * s);
-    g.beginPath();
-    g.moveTo(-2.62 * s, alt(16));
-    g.lineTo(-2.7 * s, alt(16.5));
-    g.quadraticCurveTo(0, alt(16.74), 2.7 * s, alt(16.5));
-    g.lineTo(2.62 * s, alt(16));
-    g.closePath();
-    g.fill();
-    g.beginPath();
-    g.moveTo(-2.4 * s, alt(0.4));
-    g.quadraticCurveTo(0, alt(-0.12), 2.4 * s, alt(0.4));
-    g.closePath();
-    g.fill();
+    // Fundo e recravação, em alumínio
+    const barra = (r1, y1, r2, y2, curva, cor) => {
+      g.fillStyle = degrade(METAL, r2 * s);
+      g.beginPath();
+      g.moveTo(-r1 * s, alt(y1));
+      g.lineTo(-r2 * s, alt(y2));
+      g.quadraticCurveTo(0, alt(y2 + curva), r2 * s, alt(y2));
+      g.lineTo(r1 * s, alt(y1));
+      g.quadraticCurveTo(0, alt(y1 + curva), -r1 * s, alt(y1));
+      g.closePath();
+      g.fill();
+      if (cor && cor !== "prata") {
+        g.globalCompositeOperation = "multiply";
+        g.fillStyle = CORES_METAL[cor].cor;
+        g.fill();
+        g.globalCompositeOperation = "source-over";
+      }
+    };
+    barra(corte[0][0] * 0.96, -0.02, corte[1][0], 0.2, -0.1);
 
     g.beginPath();
-    PERFIL.forEach(([l, v]) => g.lineTo(-l * s, alt(v)));
-    g.quadraticCurveTo(0, alt(16.3), 2.62 * s, alt(16.15));
-    PERFIL.toReversed().forEach(([l, v]) => g.lineTo(l * s, alt(v)));
-    g.quadraticCurveTo(0, alt(0.02), -2.35 * s, alt(0.25));
+    corte.forEach(([r1, v]) => g.lineTo(-r1 * s, alt(v)));
+    g.quadraticCurveTo(0, alt(topo - 0.1), f.gola * s, alt(topo - 0.24));
+    corte.toReversed().forEach(([r1, v]) => g.lineTo(r1 * s, alt(v)));
+    g.quadraticCurveTo(0, alt(-0.2), -corte[0][0] * s, alt(0));
     g.closePath();
     g.save();
     g.clip();
@@ -139,7 +132,16 @@ export function cria(tela) {
     }
     g.fillStyle = degrade(LUZ, r);
     g.fillRect(-r, alt(17), 2 * r, 17 * s);
+    // Sombra da recravação na gola
+    g.fillStyle = "rgba(0,0,0,.35)";
+    g.fillRect(-r, alt(topo - 0.24), 2 * r, 0.09 * s);
     g.restore();
+    // A dobra que fecha a lata: aresta, face e lábio de baixo
+    barra(f.borda - 0.03, topo - 0.27, f.borda, topo - 0.2, 0.1, l.tampa);
+    barra(f.borda, topo - 0.2, f.borda, topo - 0.09, 0.1, l.tampa);
+    barra(f.borda, topo - 0.09, f.borda - 0.1, topo, 0.1, l.tampa);
+    g.fillStyle = "rgba(255,255,255,.35)";
+    g.fillRect(-f.borda * 0.72 * s, alt(topo - 0.05), f.borda * 0.5 * s, Math.max(1, 0.04 * s));
     g.restore();
   }
 
@@ -163,8 +165,8 @@ export function cria(tela) {
 
   return {
     prepara(i) {
-      rot[i] ||= rotulo(LATAS[i], 1536);
-      fun[i] ||= cenario(LATAS[i], 1024);
+      rot[i] ||= rotulo(latas[i], 1536);
+      fun[i] ||= cenario(latas[i], 1024);
       anterior = "";
     },
     fecha() {
@@ -189,7 +191,7 @@ export function cria(tela) {
         estreito = W / H < 0.9,
         p = suave(e.abre),
         q = suave(e.final),
-        perto = 12.6 / ALTO + RAIO,
+        perto = 12.6 / ALTO + 3.3,
         longe = (estreito ? 28.5 : 20.5) / ALTO,
         z = perto + (longe - perto) * p;
       g.setTransform(D, 0, 0, D, 0, 0);
@@ -198,7 +200,7 @@ export function cria(tela) {
         dx = e.rx * -0.025 - e.pos * 0.12,
         dy = e.ry * 0.02,
         corte = r <= 0 ? 0 : limita(suave((r - 0.2) / 0.6) * 1.02 - 0.01);
-      g.fillStyle = LATAS[a].base;
+      g.fillStyle = latas[a].base;
       g.fillRect(0, 0, W, H);
       fundo(fun[a] || fun[b], zoom, dx, dy, corte, 1);
       fundo(fun[b] || fun[a], zoom, dx, dy, 0, corte);
@@ -215,9 +217,10 @@ export function cria(tela) {
       }
 
       // Final: a lata do centro dá lugar às seis lado a lado
-      const s = H / (ALTO * (z - RAIO)),
+      const s = H / (ALTO * (z - 3.3)),
         largo = (ALTO * z * W) / H,
-        passo = estreito ? largo / 3.15 : Math.min(8.2, largo / 6.5),
+        { porLinha, lugar } = arruma(N, estreito),
+        passo = Math.min(estreito ? 12 : 8.2, largo / (porLinha + (estreito ? 0.15 : 0.5))),
         esc = Math.min(estreito ? 0.52 : 0.62, (passo * 0.86) / 6.6);
       if (q < 0.999) {
         const y = H / 2 - ((estreito ? 2.7 : 0) * p + 0.1 * (1 - p) + q * 22) * s,
@@ -247,14 +250,13 @@ export function cria(tela) {
       }
       tocaveis = [];
       if (q > 0)
-        LATAS.forEach((_, k) => {
+        latas.forEach((_, k) => {
           const m = suave(e.final * 1.9 - k * 0.15);
           if (m <= 0.001) return;
-          const c = estreito ? (k % 3) - 1 : k - 2.5,
-            li = estreito ? (k < 3 ? 1 : -1) : 0,
+          const [c, li] = lugar(k),
             x = W / 2 + c * passo * s,
             y = H / 2 - (li * 16.6 * esc * 0.6 - (estreito ? 1.3 : 1.4) - (1 - m) * 24) * s;
-          tocaveis.push({ i: k, x, y, l: RAIO * esc * s, a: MEIO * esc * s });
+          tocaveis.push({ i: k, x, y, l: 3.3 * esc * s, a: 8.4 * esc * s });
           lata({ x, y, s: s * esc, dist: z, a: k, b: k, t: 0, angulo: (1 - m) * 3 + e.rx * 0.25, inclina: 0 });
         });
     },
